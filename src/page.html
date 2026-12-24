@@ -25,17 +25,17 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 .ev{font-weight:600;font-size:13px;display:flex;gap:7px;align-items:center}.ev:before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
 #cr{position:absolute;left:12px;bottom:8px;font-size:11px;color:#fff;text-shadow:0 1px 2px #0009;pointer-events:none}
 .row button,#glb,.ir{font:inherit;font-size:13px}.ir{margin-top:10px;padding:7px 11px;border:0;border-radius:5px;background:#2b2a26;color:#fff;cursor:pointer}.ir:hover{background:#5a4218}.ir:disabled{opacity:.6;cursor:progress}
-#entrar{width:100%}.dentro #labels,.dentro #ctl,.dentro #cr{display:none}
+#entrar{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);margin:0;padding:12px 18px;font-size:15px;font-weight:600;white-space:nowrap;border-radius:8px;box-shadow:0 1px 2px #0003,0 6px 20px #0004}.dentro #entrar,.dentro #labels,.dentro #ctl,.dentro #cr{display:none}
 #casa{left:12px;top:12px;width:232px}#casa summary{font-weight:700;font-size:16px;cursor:pointer}#casa p{margin:4px 0 0;font-size:13px;color:#625c50}#aqui{display:block;font-weight:500;font-size:13px;margin-top:2px}
 .enl{font:inherit;font-size:13px;margin-top:10px;padding:4px 0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}#salir+.enl{display:block}
 #creditos{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;border:0;border-radius:8px;background:#faf7f0;color:#2b2a26;font:14px/1.5 "Avenir Next",Seravek,Ubuntu,"Segoe UI",sans-serif}#creditos::backdrop{background:#0008}#creditos h2{margin:0;font-size:18px}#creditos ul{padding-left:18px}#creditos li{margin:6px 0}#creditos a{color:#1d4ed8}
+@media(max-width:980px){#info:not([hidden])~#entrar{display:none}}
 @media(max-width:560px){#ctl{width:auto;right:12px;padding:10px 12px}#casa{width:auto;right:12px;padding:10px 12px}#casa .ayuda{display:none}#casa .row{margin-top:6px}#cr{display:none}}
 </style></head><body><div id="app"><canvas id="v" aria-label="Maqueta 3D de Baetulo"></canvas><div id="labels"></div>
 <details class="pn" id="ctl" open><summary>Baetulo en volúmenes</summary>
 <div class="row"><button data-mode="ev">Evidencia</button><button data-mode="nat">Materiales</button></div>
 <ul id="legend"><li><i style="background:#d9982b"></i>Excavado (alzado hipotético)</li><li><i style="background:#3f8f95"></i>Deducido</li><li><i style="background:#b9b4ab"></i>Inventado</li></ul>
 <div class="row"><button data-view="aire">Aire</button><button data-view="mar">Mar</button><button data-view="foro">Foro</button><button data-view="calle">Calle</button><button data-view="casa">Casa</button></div>
-<button class="ir" id="entrar">Entrar en la Casa dels Dofins</button>
 <div class="ly"><label><input type="checkbox" data-layer="moderno">Badalona actual</label><label><input type="checkbox" data-layer="digs">Zonas excavadas</label><label><input type="checkbox" data-layer="teatro" checked>Teatro (s. II)</label><label><input type="checkbox" data-layer="casas" checked>Casas</label><label><input type="checkbox" data-layer="labels" checked>Nombres</label></div>
 <!--GLB-->
 <button class="enl creditos">Fuentes y licencias</button></details>
@@ -47,6 +47,7 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 <p class="ayuda">Arrastra para mirar. Toca el suelo o usa WASD para andar. Toca un objeto para saber qué es.</p>
 <button class="ir" id="salir">Salir a la ciudad</button> <button class="enl creditos">Fuentes y licencias</button></details>
 <div class="pn" id="info" hidden aria-live="polite"></div>
+<button class="ir" id="entrar">Entrar en la Casa dels Dofins</button>
 <div id="cr">Relieve: ICGC, CC BY 4.0. Calles actuales: © OpenStreetMap. Mosaicos: a partir de fotos de Enric, CC BY-SA 4.0</div></div>
 <dialog id="creditos" aria-labelledby="cr-t"><h2 id="cr-t">Fuentes y licencias</h2>
 <p>Es una interpretación divulgativa, no un trabajo arqueológico ni del Museu de Badalona. El botón «Evidencia» muestra qué está excavado, qué se deduce y qué es inventado.</p>
