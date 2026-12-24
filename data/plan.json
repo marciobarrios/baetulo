@@ -7,9 +7,14 @@
   "C":"Eva Gómez, El Diari de Badalona, 7 de octubre de 2025",
   "D":"ICGC, modelo de elevaciones 25 cm (2022), CC BY 4.0",
   "E":"OpenStreetMap, ODbL",
-  "F":"Museu de Badalona, panel «L'interior de les termes» y audioguía de Visitmuseum","G":"Carmen Segura, blog «La Badalona Romana», «Les termes», 2010"
+  "F":"Museu de Badalona, panel «L'interior de les termes» y audioguía de Visitmuseum","G":"Carmen Segura, blog «La Badalona Romana», «Les termes», 2010",
+  "L":"Clara Forn, «Baetulo de l'origen a la fi (II ANE – VIII DNE)», tesis de la UAB, 2024","M":"Elaboración propia a partir de los datos de la Dirección General del Catastro","N":"IGN, obra derivada de MDT05, CC BY 4.0, scne.es"
  },
  "recinto": {"u":130.5,"v":206.5},
+ "costa": {"margen":50,"linea":[[-704,-420],[-400,-340],[-130,-300],[130,-255],[400,-250],[704,-250]]},
+ "hoy": [["Santa Maria",[-1,-44],24],["Museu de Badalona",[77,-151],20],["Plaça de la Vila",[-67,-348],14],["Carrer de Mar",[-55,-610],14],["Via Augusta",[-181,-223],14],
+  ["Passeig de la Rambla",[155,-681],8],["Estació de tren",[-224,-814],12],["Platja de l'Estació",[-300,-915],3],["Platja dels Pescadors",[230,-725],3],["Pont del Petroli",[-621,-1210],10],["Autopista C-31",[-330,190],8],["Metro Pompeu Fabra",[-364,-288],12]],
+ "destacados": ["Museu de Badalona","Iglesia de Santa Maria"],
  "cardines": [
   {"n":"Cardo VI","c":-93.6,"w":5},{"n":"Cardo V","c":-57.4,"w":5},{"n":"Cardo IV","c":-21.3,"w":5},
   {"n":"Cardo maximus","c":19.1,"w":8},{"n":"Cardo II","c":54.5,"w":5},{"n":"Cardo I","c":91.9,"w":5}],
@@ -34,6 +39,8 @@
   "teatro":{"t":"Teatro","e":1,"p":[-66,-87.7],"x":"44 m de diámetro según los cimientos parciales. Probablemente del siglo II, posterior a buena parte de la ciudad. Altura y escena hipotéticas.","f":"A, B"},
   "muralla":{"t":"Muralla","e":1,"p":[-130,60],"x":"Recinto de 413 × 261 m. El trazado es una hipótesis publicada; altura, número y forma de las torres son inventados.","f":"A, B"},
   "puerta":{"t":"Puerta oriental","e":0,"p":[131,-180],"x":"En los años 30 aparecieron aquí la muralla, una torre que defendía la puerta y un tramo de la Vía Augusta, casi junto al mar.","f":"A"},
+  "costa":{"t":"Costa romana","e":1,"x":"Posición aproximada de la playa: a 75-120 m de la Via Augusta, medida sobre los planos de la tesis, con un margen de ±50 m. La tesis la deduce del relieve antiguo (cota de 5 m) y habla de un «possible» frente de playa. Es menos segura hacia los lados.","f":"L"},
+  "playa":{"t":"Playa actual","e":null,"x":"La orilla avanzó sobre todo en la Edad Media y la Edad Moderna, y el arenal se fue urbanizando entre los siglos XVIII y XX. Entre 1956 y hoy apenas ha cambiado.","f":"E, L"},
   "calle":{"t":"Calle","e":1,"x":"Retícula propuesta a partir de los colectores de los cardines y de los edificios localizados. Calles de 5 m; las dos principales, de 8 y 9 m.","f":"A, B"},
   "callex":{"t":"Calle, tramo documentado","e":0,"x":"Tramo localizado en excavación. Extensión aproximada.","f":"A"},
   "casa":{"t":"Casa de relleno","e":2,"x":"Inventada. Arriba se colocan casas grandes con atrio y abajo parcelas pequeñas, como describen las fuentes para cada zona.","f":"A (solo el tipo de barrio)"},

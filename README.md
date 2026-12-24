@@ -8,6 +8,8 @@ Reconstrucción en 3D de Baetulo, la Badalona romana: la ciudad en volúmenes, p
 
 ![Caldarium de las termas en la página](docs/web-termas.png)
 
+Con **Comparar**, una cortina separa Baetulo de la Badalona actual, vistas desde el mismo punto. También se marcan la costa romana y la playa de hoy.
+
 Cada elemento está marcado como **excavado**, **deducido** o **inventado**. En la página se ve con el botón «Evidencia» o al tocar cualquier cosa.
 
 ## Ver la página
@@ -29,10 +31,12 @@ Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las 
 
 | Ruta | Contenido |
 |---|---|
-| `data/` | Plano de la ciudad con sus fuentes (`plan.json`), relieve del ICGC y calles actuales de OpenStreetMap |
+| `data/` | Plano de la ciudad con sus fuentes (`plan.json`), relieve, calles y costa actuales, y edificios actuales |
+| `data/preparar.py` | Descarga y prepara los datos de la Badalona actual |
 | `src/fuentes.html` | Página de fuentes: qué está excavado, qué se deduce y qué es inventado, con las referencias. Cada lugar y cada fuente de `plan.json` ha de tener ahí su ficha (`lugar-…`, `fuente-…`); si falta alguna, `build.sh` falla |
 | `docs/fuentes/` | Imágenes de esa página |
 | `src/main.js` | La ciudad: geometría, escena e interfaz |
+| `src/hoy.js` | La Badalona actual y las dos líneas de costa |
 | `src/edificio.js`, `src/paseo.js` | Carga de los edificios y paseo en primera persona |
 | `web/` | Los edificios preparados para la página. La genera Blender; no se edita a mano |
 | `casa-dofins/casa.py` | Modelo paramétrico de la casa. Genera `casa-dofins.blend` |
@@ -57,6 +61,17 @@ bun run build
 
 Para retocar solo el tono de la luz, sin recalcularla: `blender -b casa-dofins.blend -P ../comun/exportar_web.py -- 3072 160 tono`, dentro de `casa-dofins/` (o con `casa-heura.blend`, dentro de `casa-heura/`), o `blender -b termas.blend -P ../comun/exportar_web.py -- 2048 384 tono`, dentro de `termas/`.
 
+## Actualizar la Badalona actual
+
+```sh
+bun run datos     # solo necesita Python; descarga unos 14 MB
+bun run build
+```
+
+Las descargas se guardan en `data/.cache/`, fuera del repositorio: el Catastro no permite redistribuir sus datos originales, solo productos transformados. Para volver a descargarlas, borra esa carpeta. El centro del relieve, que viene del ICGC, no cambia.
+
+La costa romana se cambia a mano en `data/plan.json` (`costa`): es una lista de puntos `[u, v]` y un margen en metros.
+
 ## Coordenadas
 
 Metros. `u` va paralela a la costa, positiva hacia el noreste; `v`, hacia la montaña. El origen es el centro del recinto: EPSG:25831, E 437019,5, N 4589313,4, giro de 33° y un error estimado de 5 m. En Three.js, `x = u`, `y` es la altura y `z = -v`.
@@ -78,7 +93,8 @@ Es una interpretación divulgativa hecha con datos públicos. No es un trabajo a
 | Código (`src/`, `*.py`, `*.sh`) | [MIT](LICENSE) |
 | Modelos de las casas y las termas, texturas propias, imágenes y `web/` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), porque incluyen los mosaicos |
 | `data/plan.json` | CC BY-SA 4.0; las fuentes están en el propio archivo |
-| `data/terrain.json` | Derivado del modelo de elevaciones del ICGC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
+| `data/terrain.json` | Centro derivado del modelo de elevaciones del ICGC; alrededores, obra derivada de MDT05, CC BY 4.0, scne.es. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
+| `data/edificios.bin.gz` | Elaboración propia a partir de datos de la [Dirección General del Catastro](https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf): contornos simplificados y número de plantas |
 | Letras de `fuentes.html` | [Alegreya y Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), de Huerta Tipográfica, SIL OFL 1.1 |
 | `data/modern.json` | © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Texturas de Poly Haven | CC0 |
