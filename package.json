@@ -5,7 +5,8 @@
   "license": "MIT AND CC-BY-SA-4.0",
   "scripts": {
     "build": "./build.sh",
-    "casa": "cd casa-dofins && HOME=/tmp blender -b -P casa.py && blender -b casa-dofins.blend --python-exit-code 3 -P exportar_web.py"
+    "casa": "cd casa-dofins && HOME=/tmp blender -b -P casa.py && blender -b casa-dofins.blend --python-exit-code 3 -P ../comun/exportar_web.py",
+    "termas": "cd termas && HOME=/tmp blender -b -P termas.py && blender -b termas.blend --python-exit-code 3 -P ../comun/exportar_web.py -- 2048 384"
   },
   "dependencies": { "three": "0.188.0" },
   "devDependencies": { "esbuild": "0.28.2" }

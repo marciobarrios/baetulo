@@ -6,7 +6,8 @@
   "B":"Tesis UAB «L'arquitectura domèstica de les ciutats romanes a Catalunya», cap. 4.2 y 6",
   "C":"El Diari de Badalona, noticia sobre el foro",
   "D":"ICGC, modelo de elevaciones 25 cm (2022), CC BY 4.0",
-  "E":"OpenStreetMap, ODbL"
+  "E":"OpenStreetMap, ODbL",
+  "F":"Museu de Badalona, panel «L'interior de les termes» y audioguía de Visitmuseum","G":"Blog «La Badalona Romana», Les termes"
  },
  "recinto": {"u":130.5,"v":206.5},
  "cardines": [
@@ -26,7 +27,7 @@
  "sitios": {
   "dofins":{"t":"Casa dels Dofins","e":0,"p":[0,56],"x":"Planta parcial excavada, con un atrio de 10,45 × 9 m, mosaicos y, en una segunda fase, elaboración de vino. La altura y el tejado son hipotéticos.","f":"B"},
   "heura":{"t":"Casa de l'Heura","e":0,"p":[38,56],"x":"Vecina de la Casa dels Dofins, al otro lado del cardo maximus. Planta parcial excavada; alzado hipotético.","f":"B"},
-  "termas":{"t":"Termas","e":0,"p":[67,-141],"x":"Conservadas bajo el museo actual. La posición sale del plano publicado; el reparto de salas y las alturas están simplificados.","f":"A, B"},
+  "termas":{"t":"Termas","e":0,"p":[67,-150],"x":"Baños públicos del siglo I a. C., conservados bajo el museo actual. Se han excavado las tres salas de baño, el vestuario y las piscinas; la palestra, las alturas y las bóvedas son deducciones o hipótesis. Medidas con un error de ±1 m.","f":"A, F, G"},
   "tiendas":{"t":"Casas y tiendas del decumanus","e":0,"p":[37,-135],"x":"Zona excavada bajo la plaza de Font i Cussó, hoy parte del museo. Aquí solo se representa la manzana, no cada tabique.","f":"A"},
   "foro":{"t":"Foro","e":1,"p":[-20,-46],"x":"Situado como en el plano de la tesis: dos manzanas, unos 3.000 m². La prensa habla de casi 5.000 m² y hay otra hipótesis que lo extiende cuesta abajo. Los pórticos son inventados.","f":"B, C"},
   "templo":{"t":"Templo","e":1,"p":[2,-40],"x":"Bajo la iglesia de Santa Maria hay una esquina que se interpreta como parte del podio. Tamaño, orientación y columnas son inventados.","f":"B, C"},

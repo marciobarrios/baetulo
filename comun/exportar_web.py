@@ -1,18 +1,24 @@
-"""Prepara la casa para la página: funde la geometría, precalcula la luz con Cycles y escribe ../web/.
-blender -b casa-dofins.blend -P exportar_web.py -- [lado del mapa de luz=3072] [muestras=160] [tono]
-Con «tono» no recalcula la luz: solo vuelve a codificar la última, guardada en .luz.npz.
+"""Prepara un edificio para la página: funde la geometría, precalcula la luz con Cycles y escribe ../web/.
+blender -b casa-dofins.blend -P ../comun/exportar_web.py -- [lado del mapa de luz=3072] [muestras=160] [tono]
+Con «tono» no recalcula la luz: solo vuelve a codificar la última, guardada en .luz.npz junto al .blend.
 
-Salida: casa.bin.gz (geometría), casa.json (índice), luz.webp (mapa de luz) y tex/*.webp.
+Salida: casa.bin.gz (geometría), casa.json (índice), luz.webp (mapa de luz) y tex/*.webp; con otro .blend, sus nombres (ver EDIFICIOS).
 Superficies grandes -> mapa de luz; tejas, plantas y objetos pequeños -> luz por vértice."""
 import bpy, bmesh, json, gzip, math, os, sys, time
 import numpy as np
 from mathutils import Vector
 arg=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 LADO=int(arg[0]) if arg else 3072; SPP=int(arg[1]) if len(arg)>1 else 160; TONO='tono' in arg
-AQ=os.path.dirname(os.path.abspath(__file__)); TX=os.path.join(AQ,'texturas'); WEB=os.path.join(AQ,'..','web'); os.makedirs(WEB+'/tex',exist_ok=True)
+AQ=os.path.dirname(bpy.data.filepath); RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); WEB=os.path.join(RAIZ,'web')
+TXS=[os.path.join(RAIZ,d,'texturas') for d in('casa-dofins','termas')]; textura=lambda f:next(p for p in(os.path.join(d,f) for d in TXS) if os.path.exists(p))
+# giro nulo: solo se traslada. d: edificio -> ciudad (u,v,altura); centro: origen de los vértices, para que quepan en 16 bits
+EDIFICIOS={'casa-dofins':dict(sale='casa',luz='luz',d=(-17.96,70.39,28.2),centro=(16.1,-20.4)), # centrada en su manzana; el atrio, a la altura de la calle de la entrada
+           'termas':dict(sale='termas',luz='termas-luz',exp=.19,d=(57.3,-165.5,12.0),centro=(10,15))}
+NOMBRE=os.path.splitext(os.path.basename(bpy.data.filepath))[0]; ED=EDIFICIOS[NOMBRE]; CASA=NOMBRE=='casa-dofins'
+WEB=os.path.normpath(WEB); os.makedirs(WEB+'/tex',exist_ok=True)
 S=bpy.context.scene; VL=bpy.context.view_layer
 K=22.9; X=lambda p:(p-348)/K; Y=lambda p:-(p-490)/K
-DU,DV,DZ=-17.96,70.39,28.2      # casa -> ciudad: centrada en su manzana; el atrio, a la altura de la calle de la entrada
+DU,DV,DZ=ED['d']; CXX,CYY=ED['centro']
 SOL=Vector((-190,-240,260)).normalized() # el mismo sol que src/main.js
 C=bpy.data.collections
 for c in C: c.hide_render=c.hide_viewport=False
@@ -21,23 +27,25 @@ techo={o.name for o in bpy.data.objects if o.name in C['Cubiertas'].objects or o
 for o in list(C['Entorno'].objects): bpy.data.objects.remove(o)
 for k in C: k.hide_render=False
 # ---------- cimientos: tapan el desnivel entre la casa y la calle
-PIE=bpy.data.materials['Zócalo de piedra']
+PIEDRA=bpy.data.materials['Zócalo de piedra']; PIEDRA['esc']=PIEDRA['esc']
 def bloque(n,x0,x1,y0,y1,z0,z1):
     V=[(x,y,z) for z in(z0,z1) for x,y in((x0,y0),(x1,y0),(x1,y1),(x0,y1))]
-    me=bpy.data.meshes.new(n); me.from_pydata(V,[],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]); me.materials.append(PIE)
+    me=bpy.data.meshes.new(n); me.from_pydata(V,[],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]); me.materials.append(PIEDRA)
     o=bpy.data.objects.new(n,me); o['evidencia']=2; S.collection.objects.link(o); fase[o.name]=0; return o
-g=.28; w=.56; xa,xb,ya,yb=X(353)-g,X(1081)+g,Y(1419)-g,Y(495)+g; ym=Y(874)-g; yh=Y(860)-g
-bloque('Cimiento',xa,xb,yb-w,yb,-3,-.3)
-bloque('Cimiento',xa,xa+w,ym,yb-w,-3,-.3); bloque('Cimiento',xa,xa+w,ya+w,ym,-3,-1.1)
-bloque('Cimiento',xb-w,xb,yh,yb-w,-3,-.42); bloque('Cimiento',xb-w,xb,ya+w,yh,-3,-1.1)
-bloque('Cimiento',xa,xb,ya,ya+w,-3,-1.1)
+if CASA:
+    g=.28; w=.56; xa,xb,ya,yb=X(353)-g,X(1081)+g,Y(1419)-g,Y(495)+g; ym=Y(874)-g; yh=Y(860)-g
+    bloque('Cimiento',xa,xb,yb-w,yb,-3,-.3)
+    bloque('Cimiento',xa,xa+w,ym,yb-w,-3,-.3); bloque('Cimiento',xa,xa+w,ya+w,ym,-3,-1.1)
+    bloque('Cimiento',xb-w,xb,yh,yb-w,-3,-.42); bloque('Cimiento',xb-w,xb,ya+w,yh,-3,-1.1)
+    bloque('Cimiento',xa,xb,ya,ya+w,-3,-1.1)
+else: xa,xb,ya,yb=0,20,0,30.2 # las fachadas ya bajan hasta la calle
 # ---------- terreno real alrededor (solo para la luz rebotada)
-T=json.load(open(os.path.join(AQ,'..','data','terrain.json')))
+T=json.load(open(os.path.join(RAIZ,'data','terrain.json')))
 def H(u,v):
     a,b=(u-T['u0'])/T['step'],(v-T['v0'])/T['step']; i,j=int(a),int(b); f,h=a-i,b-j; z=lambda p,q:T['z'][q*T['nu']+p]
     return (z(i,j)*(1-f)+z(i+1,j)*f)*(1-h)+(z(i,j+1)*(1-f)+z(i+1,j+1)*f)*h
 V=[];F=[]
-xs=[xa-12,xa-6,xa+.1]+[xa+i*4 for i in range(1,8)]+[xb-.1,xb+6,xb+12]; ys=[ya-12,ya-6,ya+.1]+[ya+i*4 for i in range(1,10)]+[yb-.1,yb+6,yb+12]
+xs=[xa-12,xa-6,xa+.1]+[xa+i*4 for i in range(1,99) if xa+i*4<xb-.1]+[xb-.1,xb+6,xb+12]; ys=[ya-12,ya-6,ya+.1]+[ya+i*4 for i in range(1,99) if ya+i*4<yb-.1]+[yb-.1,yb+6,yb+12]
 for y in ys: V+=[(x,y,H(x+DU,y+DV)+.3-DZ) for x in xs]
 for j in range(len(ys)-1):
     for i in range(len(xs)-1):
@@ -48,7 +56,7 @@ me=bpy.data.meshes.new('calle'); me.from_pydata(V,[],F); calle=bpy.data.objects.
 lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); srgb=lambda c:np.where(c<=.0031308,c*12.92,1.055*np.maximum(c,1e-9)**(1/2.4)-.055)
 def guarda(px,w,h,f,q):
     im=bpy.data.images.new('t',w,h); im.pixels.foreach_set(np.concatenate([px,np.ones((h,w,1))],2).astype('f').ravel()); im.file_format='WEBP'; im.save(filepath=f,quality=q); bpy.data.images.remove(im)
-LADOS={'impluvium.jpg':1450,'tablinum.jpg':1400,'atrio.jpg':1536,'hab5.jpg':1280,'hab3.jpg':1024,'sectile.jpg':1280,'umbral.jpg':1024}
+LADOS={'impluvium.jpg':1450,'tablinum.jpg':1400,'atrio.jpg':1536,'hab5.jpg':1280,'hab3.jpg':1024,'sectile.jpg':1280,'umbral.jpg':1024,'roseta.jpg':1190,'delfines.jpg':1400,'teselado.jpg':840}
 MATS={}
 def simple(m):
     """material de cálculo: difuso puro con el mismo color"""
@@ -57,21 +65,23 @@ def simple(m):
         arch=os.path.splitext(img)[0]+('' if min(t)==max(t)==1 else '_'+''.join('%02x'%min(255,int(v*100)) for v in t))
         f=f'{WEB}/tex/{arch}.webp'
         if not any(d['tex']==arch for d in MATS.values()):
-            im=bpy.data.images.load(os.path.join(TX,img)); w,h=im.size; k=min(1,LADOS.get(img,768)/max(w,h)); im.scale(max(1,round(w*k)),max(1,round(h*k))); w,h=im.size
+            im=bpy.data.images.load(textura(img)); w,h=im.size; k=min(1,LADOS.get(img,768)/max(w,h)); im.scale(max(1,round(w*k)),max(1,round(h*k))); w,h=im.size
             p=np.empty(w*h*4,'f'); im.pixels.foreach_get(p); guarda(srgb(np.minimum(lin(p.reshape(h,w,4)[...,:3])*t,1)),w,h,f,80); bpy.data.images.remove(im)
     N=m.node_tree.nodes; N.clear(); L=m.node_tree.links; o=N.new('ShaderNodeOutputMaterial'); d=N.new('ShaderNodeBsdfDiffuse'); L.new(d.outputs[0],o.inputs[0]); d.inputs[0].default_value=(*t,1)
     if img: i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f,check_existing=True); u=N.new('ShaderNodeUVMap'); u.uv_map='UV'; L.new(u.outputs[0],i.inputs[0]); L.new(i.outputs[0],d.inputs[0])
     MATS[n]={'tex':arch,'color':None if img else [round(float(srgb(np.array(v))),4) for v in t]}
+    if m.get('alfa'): MATS[n]['alfa']=m['alfa']
+    if m.get('luce'): MATS[n]['luce']=1; d.inputs[0].default_value=(0,0,0,1)
 objs=[o for o in bpy.data.objects if o.type=='MESH' and o is not calle]
 esc={m.name:m['esc'] for m in bpy.data.materials if 'esc' in m}
 usados={s.material for o in objs for s in o.material_slots}
 for m in sorted(usados,key=lambda m:m.name): simple(m)
 # ---------- obstáculos para el paseo: cajas de muebles, columnas y objetos con los que se tropieza
 CAJAS=[]
-FUERA=('Rollo','Jarra','Cuenco','Lucerna','Barra','Cojín','Asa','Copa','Mata','Ábaco','Arquitrabe','Prensa, cuerda','Hortaliza','Bancal','Parterre','Sendero')
+FUERA=('Rollo','Jarra','Cuenco','Lucerna','Barra','Cojín','Asa','Copa','Mata','Ábaco','Arquitrabe','Prensa, cuerda','Hortaliza','Bancal','Parterre','Sendero','Agua','Llama','Brasas','Celosía','Cercha','Taquillas, balda','Lienzo','Mango','Estrígil','Pátera','Sandalias','Halterio','Pelota','Ungüentario','Solera')
 for o in objs:
     if not any(o.name in C[c].objects for c in('Mobiliario','Columnas y vigas','Jardin','Fase 1','Fase 2')) or o.name.startswith(FUERA) or '· ' in o.name or o.name in techo: continue
-    p=np.array([v.co for v in o.data.vertices]); base=-.8 if p[:,2].min()<-.45 else 0
+    p=np.array([v.co for v in o.data.vertices]); base=(-.8 if p[:,2].min()<-.45 else 0) if CASA else (-.45 if p[:,2].min()<-.2 else 0)
     q=p[p[:,2]<base+1.8]
     if o.name.startswith('Cortina'): q=p[p[:,2]<1.6]
     if len(q)<3: continue
@@ -81,7 +91,7 @@ for o in objs:
 CAJAS=[list(t) for t in sorted({tuple(c) for c in CAJAS})]; print(len(CAJAS),'obstáculos')
 # ---------- UV, identificador y reparto en grupos
 IDS=[]; idx={}; gr={}
-GRANDE=lambda o:not o.name.startswith(('Pavimento de opus','Cortina')) and (any(o.name in C[c].objects for c in('Muros','Suelos','Pinturas')) or o.name.startswith(('Tablazón','Parterre','Sendero','Lacus','Depósito','Cimiento','Mosto','Prensa, plataforma')))
+GRANDE=lambda o:not o.name.startswith(('Pavimento de opus','Cortina','Corte del muro')) and (any(o.name in C[c].objects for c in('Muros','Suelos','Pinturas')) or o.name.startswith(('Tablazón','Parterre','Sendero','Lacus','Depósito','Cimiento','Mosto','Prensa, plataforma')) or (not CASA and o.name.startswith(('Solera','Cercha','Tepidarium, tra','Caldarium, tra','Caldarium, bóv','Tepidarium, bóv','Coronación','Macizo'))))
 PATIO=('Patio (13)','Paso tras el tablino'); limpio=lambda n:n.rsplit('.',1)[0] if n[-3:].isdigit() and n[-4:-3]=='.' else n
 extra=[]
 for o in list(objs):
@@ -102,7 +112,7 @@ for o in objs+extra:
     bm.to_mesh(me); bm.free(); me.uv_layers.new(name='LM')
     at=me.attributes.new('ident','INT','FACE'); at.data.foreach_set('value',[idx[k]]*len(me.polygons))
     at=me.attributes.new('techo','INT','FACE'); at.data.foreach_set('value',[int(limpio(o.name) in {limpio(t) for t in techo} and o.name in techo or (o in extra and False))]*len(me.polygons))
-    gr.setdefault(('B' if fino else 'A')+str(fase[o.name]),[]).append(o)
+    gr.setdefault(('C' if ms[0] in MATS and 'alfa' in MATS[ms[0]] else 'B' if fino else 'A')+str(fase[o.name]),[]).append(o)
 G={}
 for k,l in gr.items():
     bpy.ops.object.select_all(action='DESELECT')
@@ -117,6 +127,9 @@ def bvh(ks):
 RAYOS=[Vector((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e))) for e in(.4,.75,1.15,1.5) for a in(i*math.pi/4+e for i in range(8))]
 PUNTOS=[(a+.3,b+.3,5.4-a-b) for a in range(6) for b in range(6-a)]
 arbol=bvh(['A0'])
+# 'C': superficies transparentes (agua). Reciben luz, pero ni la tapan ni la reflejan
+for k in G:
+    if k[0]=='C': G[k].visible_diffuse=G[k].visible_shadow=False
 for k in [k for k in G if k[0]=='A']:
     me=G[k].data; fuera=[]
     for p in me.polygons:
@@ -181,18 +194,19 @@ if not TONO:
         N=m.node_tree.nodes; i=N.new('ShaderNodeTexImage'); i.image=im; u=N.new('ShaderNodeUVMap'); u.uv_map='LM'; m.node_tree.links.new(u.outputs[0],i.inputs[0]); N.active=i
     s=bpy.data.objects['Sol']; s.rotation_euler=SOL.to_track_quat('Z','Y').to_euler()
     sk=next(n for n in S.world.node_tree.nodes if n.type=='TEX_SKY'); sk.sun_elevation=math.asin(SOL.z); sk.sun_rotation=math.atan2(SOL.x,SOL.y)
-    S.render.engine='CYCLES'; S.cycles.samples=SPP; S.cycles.max_bounces=8; S.cycles.diffuse_bounces=6; S.cycles.sample_clamp_indirect=6
+    S.render.engine='CYCLES'; S.cycles.samples=SPP; S.cycles.use_adaptive_sampling=False; S.cycles.max_bounces=8; S.cycles.diffuse_bounces=6; S.cycles.sample_clamp_indirect=6 # el muestreo adaptativo da por negros los rincones a los que tarda en llegar la luz
     b=S.render.bake; b.use_pass_direct=b.use_pass_indirect=True; b.use_pass_color=False; b.margin=9; b.margin_type='EXTEND' # el otro modo copia la luz de la cara vecina: negra en las juntas
     b.use_clear=False
     res={}
     for f in(1,2):
+        if not any(k[1]==str(f) for k in G) and f==2: continue
         for k in G: G[k].hide_render=k[1] not in('0',str(f))
         for k in [k for k in G if k[1]==str(f) or (f==1 and k[1]=='0')]:
             o=G[k]; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); VL.objects.active=o; t=time.time()
-            if k[0]=='B': a=o.data.color_attributes.new('Luz','FLOAT_COLOR','POINT'); o.data.color_attributes.active_color=a; b.target='VERTEX_COLORS'
+            if k[0]!='A': a=o.data.color_attributes.new('Luz','FLOAT_COLOR','POINT'); o.data.color_attributes.active_color=a; b.target='VERTEX_COLORS'
             else: b.target='IMAGE_TEXTURES'
             bpy.ops.object.bake(type='DIFFUSE'); print(k,'%.0fs'%(time.time()-t),flush=True)
-            if k[0]=='B': v=np.empty(len(o.data.vertices)*4,'f'); o.data.color_attributes['Luz'].data.foreach_get('color',v); res[k]=v.reshape(-1,4)[:,:3]
+            if k[0]!='A': v=np.empty(len(o.data.vertices)*4,'f'); o.data.color_attributes['Luz'].data.foreach_get('color',v); res[k]=v.reshape(-1,4)[:,:3]
     v=np.empty(LADO*LADO*4,'f'); im.pixels.foreach_get(v); print('px',v.reshape(-1,4).max(0)); res['lm']=v.reshape(LADO,LADO,4)[...,:3].astype('f2'); np.savez(CACHE,**res)
 R=np.load(CACHE)
 def limpia(a):
@@ -205,16 +219,16 @@ def limpia(a):
     s.view_settings.view_transform='Raw'; s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_depth='32'; s.render.filepath=f+'_out.exr'
     bpy.ops.render.render(write_still=True,scene='limpia'); r=bpy.data.images.load(f+'_out.exr'); r.colorspace_settings.name='Non-Color'; v=np.empty(w*h*4,'f'); r.pixels.foreach_get(v); return v.reshape(h,w,4)[...,:3]
 # ---------- tono: comprime la diferencia entre sol e interior, como hace el ojo al entrar
-REF,EXP=3.2,.25
+REF,EXP=3.2,ED.get('exp',.25)
 def tono(c):
     c=np.maximum(c.astype('f'),0); l=c@np.array([.2126,.7152,.0722],'f')+1e-6
     return srgb(np.clip((c/l[...,None]*.5+.5)*((l/REF)**EXP)[...,None],0,1))
 crudo=R['lm'].astype('f'); lm=limpia(np.sqrt(np.maximum(crudo,0)))**2 # en raíz: así una isla soleada no contagia a la oscura de al lado
 print('limpieza, media antes y después',crudo.mean(),lm.mean()); print('luz p1/p50/p99',np.percentile(lm[lm.sum(-1)>0],(1,50,99)))
 q=tono(lm); 
-guarda(q,q.shape[1],q.shape[0],WEB+'/luz.webp',82)
+guarda(q,q.shape[1],q.shape[0],f"{WEB}/{ED['luz']}.webp",82)
 # ---------- geometría
-P=[]; D=[]; off=0
+P=[]; D=[]; off=0; CORTE=[i for i,(n,_) in enumerate(IDS) if n=='Corte del muro'] # nunca les da la luz: tono fijo
 def mete(a):
     global off
     b=a.tobytes(); b+=b'\0'*(-len(b)%4); D.append(b); o=off; off+=len(b); return o
@@ -236,11 +250,11 @@ for k in sorted(G):
             f=np.where((mi==m)&(te==h)&vis)[0]
             if not len(f): continue
             c=(f[:,None]*3+np.arange(3)).ravel(); M=MATS[me.materials[m].name]; p=co[L[c]]
-            q3=np.stack([(p[:,0]-16.1)*1000,p[:,2]*1000,-(p[:,1]+20.4)*1000],1).round().astype('<i2') # mm, ejes de three.js
+            q3=np.stack([(p[:,0]-CXX)*1000,p[:,2]*1000,-(p[:,1]-CYY)*1000],1).round().astype('<i2') # mm, ejes de three.js
             cols=[q3.astype('i4'),np.repeat(ide[f],3)[:,None].astype('i4')]; e=1
             if M['tex']: u=uv[c]; e=float(np.abs(u).max())/32000 or 1; cols.append((u/e).round().astype('i4'))
             else: cols.append(np.zeros((len(c),0),'i4'))
-            cols.append((np.clip(l2[c],0,1)*65535).round().astype('i4') if k[0]=='A' else (tono(R[k][L[c]])*255).round().astype('i4'))
+            cols.append((np.clip(l2[c],0,1)*65535).round().astype('i4') if k[0]=='A' else (np.where(np.isin(ide[f],CORTE).repeat(3)[:,None],.8,tono(R[k][L[c]]))*255).round().astype('i4'))
             U,inv=np.unique(np.concatenate(cols,1),axis=0,return_inverse=True); inv=inv.ravel()
             # orden de primera aparición: comprime mejor
             pr=np.full(len(U),len(inv)); np.minimum.at(pr,inv,np.arange(len(inv))); o=np.argsort(pr); rk=np.empty_like(o); rk[o]=np.arange(len(o)); U=U[o]; inv=rk[inv]
@@ -249,6 +263,6 @@ for k in sorted(G):
             if k[0]=='A': r['lm']=mete(U[:,4+nt:].astype('<u2'))
             else: r['luz']=mete(U[:,4+nt:].astype('u1'))
             r['idx']=mete(inv.astype('<u4')); P.append(r)
-raw=b''.join(D); z=gzip.compress(raw,9,mtime=0); open(WEB+'/casa.bin.gz','wb').write(z)
-json.dump({'origen':[DU+16.1,DZ,-(DV-20.4)],'planta':[xa+DU,ya+DV,xb+DU,yb+DV],'obstaculos':CAJAS,'objetos':IDS,'materiales':MATS,'partes':P},open(WEB+'/casa.json','w'),ensure_ascii=False,separators=(',',':'))
+raw=b''.join(D); z=gzip.compress(raw,9,mtime=0); open(f"{WEB}/{ED['sale']}.bin.gz",'wb').write(z)
+json.dump({'origen':[DU+CXX,DZ,-(DV+CYY)],'planta':[xa+DU,ya+DV,xb+DU,yb+DV],'obstaculos':CAJAS,'objetos':IDS,'materiales':MATS,'partes':P},open(f"{WEB}/{ED['sale']}.json",'w'),ensure_ascii=False,separators=(',',':'))
 print('OK',len(P),'partes',sum(p['nv'] for p in P),'vértices',sum(p['ni'] for p in P)//3,'triángulos',len(raw)>>10,'KB ->',len(z)>>10,'KB')

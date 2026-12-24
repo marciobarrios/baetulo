@@ -1,25 +1,34 @@
-// Casa dels Dofins: carga la geometría y la luz precalculadas por casa-dofins/exportar_web.py
+// Edificios que se recorren a pie: carga la geometría y la luz precalculadas por comun/exportar_web.py
 import * as THREE from 'three';
-import I from '../web/casa.json';
-import BIN from '../web/casa.bin.gz';
-import LUZ from '../web/luz.webp';
+import casaI from '../web/casa.json';
+import casaBin from '../web/casa.bin.gz';
+import casaLuz from '../web/luz.webp';
+import termasI from '../web/termas.json';
+import termasBin from '../web/termas.bin.gz';
+import termasLuz from '../web/termas-luz.webp';
 
 const tex = n => require(`../web/tex/${n}.webp`);
 const EVN = ['excavado', 'deducido', 'inventado'];
-export const planta = I.planta; // [u0, v0, u1, v1] en metros de la ciudad
-export const aMundo = (px, py, z) => // píxeles de la planta publicada -> escena
-  new THREE.Vector3((px - 348) / 22.9 - 16.1 + I.origen[0], z + I.origen[1], (py - 490) / 22.9 - 20.4 + I.origen[2]);
+// planta: [u0, v0, u1, v1] en metros de la ciudad. aMundo: coordenadas del modelo -> escena
+export const DATOS = {
+  dofins: {I: casaI, BIN: casaBin, LUZ: casaLuz, planta: casaI.planta, // en píxeles de la planta publicada
+    aMundo: (px, py, z) => new THREE.Vector3((px - 348) / 22.9 - 16.1 + casaI.origen[0], z + casaI.origen[1], (py - 490) / 22.9 - 20.4 + casaI.origen[2])},
+  termas: {I: termasI, BIN: termasBin, LUZ: termasLuz, planta: termasI.planta, // en metros, como en termas.py
+    aMundo: (x, y, z) => new THREE.Vector3(x - 10 + termasI.origen[0], z + termasI.origen[1], 15 - y + termasI.origen[2])},
+};
 
 const imagen = (src, aniso) => new Promise((ok, no) => new THREE.TextureLoader().load(src, t => {
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; ok(t);
 }, undefined, no));
 
-export async function cargar(EV, aniso) {
+const texturas = {}; // compartidas entre edificios
+export async function cargar(id, EV, aniso) {
+  const {I, BIN, LUZ} = DATOS[id];
   const buf = await new Response(new Blob([BIN]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const luz = await imagen(LUZ, 1); luz.channel = 1;
   const maps = {};
   await Promise.all([...new Set(Object.values(I.materiales).map(m => m.tex).filter(Boolean))].map(async n => {
-    const t = maps[n] = await imagen(tex(n), aniso); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const t = maps[n] = await (texturas[n] ??= imagen(tex(n), aniso)); t.wrapS = t.wrapT = THREE.RepeatWrapping;
   }));
   const lineal = Uint16Array.from({length: 256}, (_, i) => new THREE.Color().setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r * 65535);
   const ev = EV.map(h => new THREE.Color(h));
@@ -28,7 +37,7 @@ export async function cargar(EV, aniso) {
   const conMapa = {side: THREE.FrontSide, lightMap: luz, lightMapIntensity: Math.PI};
   const evLuz = new THREE.MeshBasicMaterial({...base, ...conMapa}), evVert = new THREE.MeshBasicMaterial(base), mats = {};
 
-  const grupo = new THREE.Group(); grupo.name = 'Casa dels Dofins';
+  const grupo = new THREE.Group(); grupo.name = id;
   grupo.position.fromArray(I.origen); grupo.scale.setScalar(.001);
   const partes = I.partes.map(p => {
     const g = new THREE.BufferGeometry(), n = p.nv, id = new Uint16Array(buf, p.id, n);
@@ -52,6 +61,7 @@ export async function cargar(EV, aniso) {
     g.setAttribute('color', col.nat);
     const conLm = p.lm !== undefined, M = I.materiales[p.mat];
     const mat = mats[p.mat + conLm] ??= new THREE.MeshBasicMaterial({...base, ...(conLm && conMapa), map: maps[M.tex] ?? null,
+      ...(M.alfa && {color: new THREE.Color().setRGB(...M.color, THREE.SRGBColorSpace).multiplyScalar(2.2), transparent: true, opacity: M.alfa, depthWrite: false}), ...(M.luce && {vertexColors: false}),
       color: M.color ? new THREE.Color().setRGB(...M.color, THREE.SRGBColorSpace) : '#fff'});
     const m = new THREE.Mesh(g, mat); m.name = p.mat; m.castShadow = conLm;
     m.userData = {fase: p.f, techo: !!p.techo, grande: conLm, id, col, mat, evMat: conLm ? evLuz : evVert};
@@ -70,6 +80,6 @@ export async function cargar(EV, aniso) {
     solidos: () => grupo.visible ? partes.filter(m => m.visible && m.userData.grande && !m.userData.techo) : [],
     // cajas de muebles y columnas de la fase visible: [x0, z0, y0, x1, z1, y1, fase]
     obstaculos: () => grupo.visible ? cajas[estado.fase] : [],
-    objeto(hit) { const d = hit.object.userData; if (!d.id) return null; const [nombre, e] = I.objetos[d.id[hit.face.a]]; return {nombre, e, evidencia: EVN[e]}; },
+    objeto(hit) { const d = hit.object.userData; if (!d.id) return null; const [nombre, e] = I.objetos[d.id[hit.face.a]]; return {nombre, e, evidencia: EVN[e], id}; },
   };
 }

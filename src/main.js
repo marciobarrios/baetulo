@@ -4,7 +4,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import P from '../data/plan.json';
 import T from '../data/terrain.json';
 import M from '../data/modern.json';
-import {cargar,planta,aMundo} from './casa.js';
+import {cargar,DATOS} from './edificio.js';
 import {crearPaseo} from './paseo.js';
 
 const EV=['#d9982b','#3f8f95','#b9b4ab'];
@@ -118,11 +118,14 @@ function temple(u,v,w,d,z){const pd=2.4;box(u-w/2,v-d/2,u+w/2,v+d/2,z-1,z+pd,C.s
  por(u0,v0,u0+5,v1);por(u0+5,v1-5,-10,v1);box(u0,v0,u0+.5,v1,z,z+4,C.wall);box(u0,v1-.5,-10,v1,z,z+4,C.wall);
  for(let y=v0+1;y<v1-4;y+=3.6)cyl(u0+4.6,y,.32,z,z+4,C.stone,8);for(let x=u0+8;x<-10;x+=3.6)cyl(x,v1-4.6,.32,z,z+4,C.stone,8);
  on('publicos','templo');temple(3,-40,12,20,z)}
-{on('publicos','termas');const g=range(57,-165,77,-117),z=g.m,l=g.lo-1;
- ring(57.3,-141,77.3,-118,60.5,-137.5,74,-121.5,l,z,z+4,.7,C.wall2,C.roof,C.court);
- [[57.3,-149,77.3,-141,6.5],[57.3,-157,77.3,-149,5.6],[57.3,-165,77.3,-157,6.8]].forEach(([a,b,c,d,h])=>{box(a,b,c,d,l,z+h-1.5,C.wall2);
-  for(let i=0;i<8;i++){const m=(b+d)/2,r=(d-b)/2,p=k=>[m-Math.cos(k/8*Math.PI)*r,z+h-1.5+Math.sin(k/8*Math.PI)*2.2];const[y0,z0]=p(i),[y1,z1]=p(i+1);
-   quad([a,y0,z0],[c,y0,z0],[c,y1,z1],[a,y1,z1],C.stone);tri([a,m,z+h-1.5],[a,y0,z0],[a,y1,z1],C.wall2);tri([c,m,z+h-1.5],[c,y1,z1],[c,y0,z0],C.wall2)}})}
+{const[U,V,Z]=[57.3,-165.5,12],l=Z-2.5,q=(x,y,z)=>[U+x,V+y,Z+z],b=(x0,y0,x1,y1,z,h=C.wall,t=h)=>box(U+x0,V+y0,U+x1,V+y1,l,Z+z,h,t); // el volumen de termas/termas.py, visto de lejos
+ on('termas','termas',1);b(0,0,20,.6,2.75);b(19.4,.6,20,23.3,2.75);b(0,.6,.6,17.4,2.75);b(.6,.6,19.4,17.4,-.45,C.pave);b(16.8,10.3,19.4,10.9,2.75);
+ quad(q(3.3,7.2,2.3),q(19.4,7.2,2.3),q(19.4,10.3,3),q(3.3,10.3,3),C.roof);quad(q(3.7,.6,2.3),q(3.7,17.4,2.3),q(.6,17.4,3),q(.6,.6,3),C.roof);on('termas','termas',0);
+ b(0,17.4,7.6,30.2,2.35);quad(q(0,17.3,2.4),q(7.6,17.3,3.4),q(7.6,30.3,3.4),q(0,30.3,2.4),C.roof);tri(q(0,17.4,2.35),q(7.6,17.4,2.35),q(7.6,17.4,3.35),C.wall);tri(q(0,30.2,2.35),q(7.6,30.2,3.35),q(7.6,30.2,2.35),C.wall);
+ b(7.6,10.3,16.8,18,4.2);gable(U+7.6,V+10.3,U+16.8,V+18,Z+4.2,2,C.roof,C.wall,'u');
+ b(7.6,18,16.8,23.3,4.15);b(7.6,23.3,20,30.2,4.15);
+ for(const[x1,y0,y1,z0,h]of[[16.8,18,23.3,4.15,1.5],[20,23.6,29.9,4.15,1.9]])for(let i=0;i<10;i++){const m=(y0+y1)/2,r=(y1-y0)/2,p=k=>[m-Math.cos(k/10*Math.PI)*r,z0+Math.sin(k/10*Math.PI)*h],[a,c]=p(i),[d,e]=p(i+1);
+  quad(q(7.6,a,c),q(x1,a,c),q(x1,d,e),q(7.6,d,e),C.stone);tri(q(7.6,m,z0),q(7.6,a,c),q(7.6,d,e),C.wall);tri(q(x1,m,z0),q(x1,d,e),q(x1,a,c),C.wall)}}
 {const U=-63,V=-87.7;on('teatro','teatro');const g=range(U-22,V-22,U+10,V+22),z=g.m-.5,l=g.lo-2,N=28,p=(k,r,h)=>{const a=Math.PI/2+Math.PI*k/N;return[U+Math.cos(a)*r,V+Math.sin(a)*r,h]};
  const rs=[7.5,...Array.from({length:12},(_,i)=>8.6+i*1.03),22];
  for(let k=0;k<N;k++){for(let i=0;i<rs.length-1;i++){const h=z+.6+i*.62;quad(p(k,rs[i],h),p(k,rs[i+1],h),p(k+1,rs[i+1],h),p(k+1,rs[i],h),i%4===3?C.stone2:C.stone);
@@ -136,13 +139,16 @@ function temple(u,v,w,d,z){const pd=2.4;box(u-w/2,v-d/2,u+w/2,v+d/2,z-1,z+pd,C.s
 // ---- vegetacion -------------------------------------------------------
 on('vegetacion','arbol');for(let i=0,n=0;n<230&&i<4000;i++){const u=R(-320,320),v=R(-205,325);if((Math.abs(u)<142&&Math.abs(v)<216)||Math.abs(v+179.8)<8)continue;n++;const z=H(u,v),h=R(4,8);cyl(u,v,.25,z-.5,z+h,C.trunk,5);cyl(u,v,R(2,3.4),z+h-.4,z+h+R(1.2,2),C.pine,8,1)}
 
+// alrededor de las termas: casas y tiendas de relleno (aquí, para no alterar el azar del resto de la ciudad)
+on('casas','casa');for(const[v0,v1]of[[-134.7,-126.4],[-125.9,-117.3],[-177,-166.1]]){small(57.3,v0,67,v1);small(67.5,v0,77.3,v1)}
+
 // ---- escena -----------------------------------------------------------
 const el=document.getElementById('v'),scene=new THREE.Scene();scene.background=col('#cfdde0');scene.fog=new THREE.Fog('#cfdde0',700,1500);
 const ren=new THREE.WebGLRenderer({antialias:true,canvas:el,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;
 const cam=new THREE.PerspectiveCamera(38,1,.5,3000),ctl=new OrbitControls(cam,el);ctl.enableDamping=true;ctl.maxPolarAngle=1.8;ctl.minDistance=12;ctl.maxDistance=900;
 scene.add(new THREE.HemisphereLight('#e9f1f5','#a08d6c',1.5));const sun=new THREE.DirectionalLight('#fff0d8',2.7);sun.position.set(-190,260,240);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-280,right:280,top:280,bottom:-280,near:20,far:800});sun.shadow.bias=-.0006;sun.shadow.normalBias=.35;scene.add(sun);
 ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;
-const hueco={value:new THREE.Vector4(1,1,0,0)}; // solar de la casa: ahí no se dibuja el terreno
+const hueco={value:[new THREE.Vector4(1,1,0,0),new THREE.Vector4(1,1,0,0)]}; // solares de los edificios: ahí no se dibuja el terreno
 const model=new THREE.Group();model.name='Baetulo';scene.add(model);
 const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),meshes={};
 for(const[k,b]of Object.entries(B)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));
@@ -152,7 +158,7 @@ for(const[k,b]of Object.entries(B)){const g=new THREE.BufferGeometry();g.setAttr
  for(let i=0;i<p.count;i++){const u=p.getX(i),v=-p.getZ(i),h=H(u,v);p.setY(i,h);const inside=Math.abs(u)<RU&&Math.abs(v)<RV,q=new THREE.Color(inside?'#b3a888':h<1.6?'#dccda6':'#a9ab7c');const n=1+.05*Math.sin(u*.21+v*.13)*Math.sin(v*.17);c.push(q.r*n,q.g*n,q.b*n)}
  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();const tm=new THREE.MeshLambertMaterial({vertexColors:true});
  tm.onBeforeCompile=s=>{s.uniforms.hueco=hueco;s.vertexShader='varying vec2 vSuelo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSuelo=vec2(position.x,-position.z);');
-  s.fragmentShader='uniform vec4 hueco;varying vec2 vSuelo;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(all(greaterThan(vSuelo,hueco.xy))&&all(lessThan(vSuelo,hueco.zw)))discard;')};
+  s.fragmentShader='uniform vec4 hueco[2];varying vec2 vSuelo;\n'+s.fragmentShader.replace('void main() {','void main() {\nfor(int i=0;i<2;i++)if(all(greaterThan(vSuelo,hueco[i].xy))&&all(lessThan(vSuelo,hueco[i].zw)))discard;')};
  const m=new THREE.Mesh(g,tm);m.name='terreno';m.receiveShadow=true;model.add(m);meshes.terreno=m}
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(4000,2400),new THREE.MeshLambertMaterial({color:'#5f97a6'}));sea.rotation.x=-Math.PI/2;sea.position.set(0,.2,1405);scene.add(sea);
 const lines=(ps,color,dz,o=1)=>{const a=[];for(const p of ps)for(let i=0;i<p.length-1;i++){const n=Math.max(1,Math.ceil(Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])/8));for(let k=0;k<n;k++)for(const t of[k/n,(k+1)/n]){const u=p[i][0]+(p[i+1][0]-p[i][0])*t,v=p[i][1]+(p[i+1][1]-p[i][1])*t;a.push(u,H(u,v)+dz,-v)}}
@@ -165,24 +171,25 @@ const digs=lines(P.excavaciones.map(([a,b,c,d])=>[[a,b],[c,b],[c,d],[a,d],[a,b]]
 const $=s=>document.querySelector(s),info=$('#info'),labels=[];
 const evn=['Excavado','Deducido','Inventado'];
 function show(id,e){const s=P.sitios[id];if(!s)return;info.innerHTML='';const add=(t,x,c)=>{const n=document.createElement(t);n.textContent=x;if(c)n.className=c;info.append(n);return n};
-  add('h2',s.t);const b=add('p',evn[e??s.e],'ev');b.style.setProperty('--c',EV[e??s.e]);add('p',s.x);add('p','Fuente: '+s.f.split(', ').map(k=>P.fuentes[k]??k).join('; '),'src');if(id==='dofins'&&!paseo.activo){const n=add('button','Entrar en la casa','ir');n.onclick=()=>entrar()}info.hidden=false}
+  add('h2',s.t);const b=add('p',evn[e??s.e],'ev');b.style.setProperty('--c',EV[e??s.e]);add('p',s.x);add('p','Fuente: '+s.f.split(', ').map(k=>P.fuentes[k]??k).join('; '),'src');if(ED[id]&&!paseo.activo){const n=add('button',ED[id].entra,'ir');n.onclick=()=>entrar(id)}info.hidden=false}
 const mk=(t,p,id,cls='')=>{const b=document.createElement(id?'button':'span');b.className='lb '+cls;b.textContent=t;if(id)b.onclick=()=>show(id);$('#labels').append(b);const h=(id==='foro'||!id)?6:15;labels.push({b,cls,id,p:new THREE.Vector3(p[0],H(...p)+h,-p[1])})};
 for(const k of['templo','teatro','termas','dofins','foro','puerta','heura','tiendas','muralla'])mk(P.sitios[k].t,P.sitios[k].p,k);
 mk('Hoy: Santa Maria',[5,-40],null,'now');mk('Hoy: Museu de Badalona',[72,-152],null,'now');
-let mode='ev',casa=null;
-function setMode(m){mode=m;for(const x of Object.values(meshes))if(x._)x.geometry.setAttribute('color',x._[m]);document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#legend').hidden=m!=='ev';casa?.modo(m);dirty=true}
+let mode='ev';
+function setMode(m){mode=m;for(const x of Object.values(meshes))if(x._)x.geometry.setAttribute('color',x._[m]);document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('#legend').hidden=m!=='ev';cargados().forEach(c=>c.modo(m));dirty=true}
 let dirty=true,fly=null;
-const views={aire:[[-250,300,430],[0,8,10]],mar:[[70,42,430],[8,14,20]],foro:[[-75,62,130],[-15,17,42]],calle:[[18,H(18,-166)+2.6,166],[18.6,H(18.6,-100)+3,100]],casa:[[-34,66,8],[-1,27,-49]]};
+const views={aire:[[-250,300,430],[0,8,10]],mar:[[70,42,430],[8,14,20]],foro:[[-75,62,130],[-15,17,42]],calle:[[18,H(18,-166)+2.6,166],[18.6,H(18.6,-100)+3,100]],casa:[[-34,66,8],[-1,27,-49]],termas:[[38,66,190],[68,10,151]]};
 function go(k,now){if(paseo.activo)salir(true);const[a,b]=views[k],asp=cam.aspect<1&&k!=='calle'?1.7:1,t=new THREE.Vector3(...b),p=new THREE.Vector3(...a).sub(t).multiplyScalar(asp).add(t);
   if(now||matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(p);ctl.target.copy(t);ctl.update();dirty=true}else fly={t0:performance.now(),a:cam.position.clone(),b:p,c:ctl.target.clone(),d:t}}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
 const layer={casas:meshes.casas,teatro:meshes.teatro,moderno:modern,digs};
 document.querySelectorAll('[data-layer]').forEach(b=>b.onchange=()=>{if(b.dataset.layer!=='labels')layer[b.dataset.layer].visible=b.checked,casas();else $('#labels').hidden=!b.checked;dirty=true});
-// De lejos las tejas de la casa son más pequeñas que un píxel y parpadean: se dibuja solo su volumen.
-let detalle=false;const centro=new THREE.Vector3(-1,27,-49);
-function verDetalle(d=paseo.activo||cam.position.distanceTo(centro)<(detalle?160:150)){d=!!casa&&d;if(d!==detalle){detalle=d;casas();dirty=true}}
-function casas(){const v=meshes.casas.visible;meshes.volumen.visible=v&&!detalle;if(casa)casa.grupo.visible=v&&detalle;hueco.value.set(...(detalle&&v?planta.map((x,i)=>x+(i<2?.3:-.3)):[1,1,0,0]));ren.shadowMap.needsUpdate=true}
+// De lejos las tejas de un edificio son más pequeñas que un píxel y parpadean: se dibuja solo su volumen.
+const cargados=()=>Object.values(ED).map(e=>e.c).filter(Boolean);
+function verDetalle(todo){let k=false;for(const e of Object.values(ED)){const d=!!e.c&&(todo===e||cam.position.distanceTo(e.centro)<(e.cerca?160:150));if(d!==e.cerca){e.cerca=d;k=true}}if(k){casas();dirty=true}}
+function casas(){Object.values(ED).forEach((e,i)=>{const v=e.capa!=='volumen'||meshes.casas.visible,d=v&&e.cerca;meshes[e.capa].visible=v&&!d;if(e.c)e.c.grupo.visible=d;
+  hueco.value[i].set(...(d?e.planta.map((x,i)=>x+(i<2?.3:-.3)):[1,1,0,0]))});ren.shadowMap.needsUpdate=true}
 function glb(){return new Promise((ok,no)=>new GLTFExporter().parse(model,ok,no,{binary:true,onlyVisible:false}))}
 window.__glb=async()=>{const b=new Uint8Array(await glb());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
 
@@ -191,42 +198,54 @@ const ray=new THREE.Raycaster();let dn=null;
 el.addEventListener('pointerdown',e=>dn=paseo.activo?null:[e.clientX,e.clientY]);
 el.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=el.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
   tocar(ray)});
-function tocar(ray){const h=ray.intersectObjects([...Object.values(meshes).filter(m=>m.visible),...(casa?.visibles()??[])]).find(h=>h.object!==meshes.terreno||!enSolar(h.point));
+function tocar(ray){const h=ray.intersectObjects([...Object.values(meshes).filter(m=>m.visible),...cargados().flatMap(c=>c.visibles())]).find(h=>h.object!==meshes.terreno||!enSolar(h.point));
   if(!h){info.hidden=true;return}
   const suelo=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(paseo.activo&&Math.abs(suelo.y)>.8&&h.point.y<cam.position.y-.6&&!cubre(h)){info.hidden=true;return h.point}
-  const oc=casa&&h.object.userData.id?casa.objeto(h):null;if(oc){showCasa(oc);return}
+  const oc=h.object.userData.id?objeto(h):null;if(oc){showCasa(oc);return}
   if(!h.object._){info.hidden=true;return}
   const o=h.object._,c=new THREE.Color().fromArray(o.ev.array,h.faceIndex*9);let e_=0,bd=9;EV.forEach((x,i)=>{const q=col(x),k=c.r/q.r,d=Math.abs(c.g/q.g-k)+Math.abs(c.b/q.b-k);if(d<bd){bd=d;e_=i}});show(o.id[h.faceIndex],e_)}
-const enSolar=(p,m=0)=>{const s=hueco.value;return p.x>s.x+m&&p.x<s.z-m&&-p.z>s.y+m&&-p.z<s.w-m};
+const enSolar=(p,m=0)=>hueco.value.some(s=>p.x>s.x+m&&p.x<s.z-m&&-p.z>s.y+m&&-p.z<s.w-m);
+const objeto=h=>ED[h.object.parent.name].c.objeto(h);
 const cubre=h=>h.object.userData.id&&!h.object.userData.grande; // muebles y objetos: se consultan, no se pisan
 
-// ---- la Casa dels Dofins ----------------------------------------------
-const FOTO={'Mosaico de los delfines':'Dibujo calcado de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0, modificada.','Tablino (2)':'Dibujo simplificado a partir de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0.'};
-function showCasa(o){const s=P.sitios.dofins;show('dofins',o.e);info.querySelector('h2').textContent=o.nombre;info.querySelectorAll('p')[1].textContent='Casa dels Dofins. '+['Documentado en la excavación; el color y el acabado son una interpretación.','No se conserva, pero se deduce de los restos o de casas parecidas.','Sin restos que lo confirmen: puesto para completar la escena.'][o.e];
-  info.querySelector('.src').textContent='Fuente: '+(o.e===2?'ninguna':P.fuentes[s.f])+(FOTO[o.nombre]?'. '+FOTO[o.nombre]:'');info.querySelector('.ir')?.remove()}
-const ZP=-.8,SALAS={ // píxeles de la planta publicada: dónde se está y hacia dónde se mira
-  puerta:[[295,752,.1],[573,752,1.5]],atrio:[[372,792,0],[573,735,1.35]],tablino:[[684,756,0],[480,748,.9]],triclinio:[[520,608,0],[400,520,.9]],
-  oecus:[[700,990,ZP],[600,840,ZP+1.3]],peristilo:[[717,1335,ZP],[668,1006,.5]],patio:[[1055,800,-.12],[860,600,.4]]};
+// ---- edificios que se recorren a pie ----------------------------------
+const FOTO={'Mosaico de los delfines':'Dibujo calcado de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0, modificada.','Tablino (2)':'Dibujo simplificado a partir de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0.',
+  'Mosaico de la roseta':'Dibujo propio; las medidas son aproximadas.','Mosaico de los delfines del labrum':'Dibujo propio; la orientación es una deducción.'};
+function showCasa(o){const s=P.sitios[o.id];show(o.id,o.e);info.querySelector('h2').textContent=o.nombre;info.querySelectorAll('p')[1].textContent=s.t+'. '+['Documentado en la excavación; el color y el acabado son una interpretación.','No se conserva, pero se deduce de los restos o de edificios parecidos.','Sin restos que lo confirmen: puesto para completar la escena.'][o.e];
+  info.querySelector('.src').textContent='Fuente: '+(o.e===2?'ninguna':s.f.split(', ').map(k=>P.fuentes[k]).join('; '))+(FOTO[o.nombre]?'. '+FOTO[o.nombre]:'');info.querySelector('.ir')?.remove()}
+const ZP=-.8,ZT=-.45;
+const ED={ // salas: dónde se está y hacia dónde se mira, en las coordenadas del modelo
+  dofins:{entra:'Entrar en la Casa dels Dofins',capa:'volumen',vista:'casa',centro:new THREE.Vector3(-1,27,-49),fases:true,salas:{
+    Puerta:[[295,752,.1],[573,752,1.5]],Atrio:[[372,792,0],[573,735,1.35]],Tablino:[[684,756,0],[480,748,.9]],Triclinio:[[520,608,0],[400,520,.9]],
+    Oecus:[[700,990,ZP],[600,840,ZP+1.3]],Peristilo:[[717,1335,ZP],[668,1006,.5]],Patio:[[1055,800,-.12],[860,600,.4]]}},
+  termas:{entra:'Entrar en las termas',capa:'termas',vista:'termas',centro:new THREE.Vector3(67.3,14,150.4),salas:{
+    Puerta:[[-2,4.3,ZT],[5,4.3,1]],Palestra:[[15.5,2.6,ZT],[7,10.6,.9]],Vestuario:[[5.6,18.6,ZT],[2.6,22.6,.5]],Frigidarium:[[15.1,11.8,0],[9.6,16,.5]],
+    Tepidarium:[[15.1,18.8,0],[9,21.8,1.1]],Caldarium:[[9,28.8,0],[15.6,25.2,.9]],Horno:[[18.7,18.6,ZT],[18.2,23.2,0]]}}};
+for(const k in ED)Object.assign(ED[k],{id:k,planta:DATOS[k].planta,c:null,cerca:false,techo:true});
+let dentro=ED.dofins;
 const paseo=crearPaseo({cam,el,suelo:(x,z)=>enSolar({x,z})?null:H(x,-z)+.42,
   // dentro del solar basta con la casa; en la calle cuenta todo
-  solidos:(x,z)=>[...(casa?.solidos()??[]),...(enSolar({x,z},1)?[]:['casas','volumen','publicos','muralla','teatro']).map(k=>meshes[k]).filter(m=>m.visible)],
-  obstaculos:()=>casa?.obstaculos()??[],
-  alPisar:h=>{const o=h&&casa?.objeto(h);$('#aqui').textContent=o?o.nombre+' · '+evn[o.e].toLowerCase():'Calle'},alTocar:tocar});
-async function entrar(sala='puerta'){const b=$('#entrar');b.disabled=true;try{await lista}finally{b.disabled=false}if(!casa)return;verDetalle(true);
-  if(!meshes.casas.visible)$('[data-layer=casas]').click();
-  fly=null;ctl.enabled=false;info.hidden=true;cam.fov=68;cam.near=.08;cam.updateProjectionMatrix();document.body.classList.add('dentro');$('#casa').hidden=false;$('#ctl').open=false;if(mode==='ev')setMode('nat');
-  const[a,b_]=SALAS[sala];paseo.entrar(aMundo(...a),aMundo(...b_));dirty=true}
-function salir(quieto){paseo.salir();ctl.enabled=true;cam.fov=38;cam.near=.5;cam.updateProjectionMatrix();document.body.classList.remove('dentro');$('#casa').hidden=true;info.hidden=true;if(!quieto){go('casa',true)}dirty=true}
+  solidos:(x,z)=>[...cargados().flatMap(c=>c.solidos()),...(enSolar({x,z},1)?[]:['casas','volumen','termas','publicos','muralla','teatro']).map(k=>meshes[k]).filter(m=>m.visible)],
+  obstaculos:()=>cargados().flatMap(c=>c.obstaculos()),
+  alPisar:h=>{const o=h&&h.object.userData.id?objeto(h):null;if(o&&ED[o.id]!==dentro)panel(ED[o.id]);$('#aqui').textContent=o?o.nombre+' · '+evn[o.e].toLowerCase():'Calle'},alTocar:tocar});
+function panel(e){dentro=e;$('#titulo').textContent=P.sitios[e.id].t;$('#salas').replaceChildren(...Object.keys(e.salas).map(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>entrar(e.id,k);return b}));
+  $('#fases').hidden=!e.fases;$('#tejado').checked=e.techo;if(e.fases&&e.c)fases()}
+async function entrar(id='dofins',sala='Puerta'){const e=ED[id],bs=document.querySelectorAll('#entrar button');bs.forEach(b=>b.disabled=true);try{await e.lista}finally{bs.forEach(b=>b.disabled=false)}if(!e.c)return;
+  if(e.capa==='volumen'&&!meshes.casas.visible)$('[data-layer=casas]').click();
+  fly=null;ctl.enabled=false;info.hidden=true;cam.fov=68;cam.near=.08;cam.updateProjectionMatrix();document.body.classList.add('dentro');$('#casa').hidden=false;$('#ctl').open=false;if(mode==='ev'&&!paseo.activo)setMode('nat');
+  panel(e);verDetalle(e);const[a,b]=e.salas[sala],m=DATOS[id].aMundo;paseo.entrar(m(...a),m(...b));dirty=true}
+function salir(quieto){paseo.salir();ctl.enabled=true;cam.fov=38;cam.near=.5;cam.updateProjectionMatrix();document.body.classList.remove('dentro');$('#casa').hidden=true;info.hidden=true;if(!quieto){go(dentro.vista,true)}dirty=true}
 document.querySelectorAll('.creditos').forEach(b=>b.onclick=()=>$('#creditos').showModal());
-$('#entrar').onclick=()=>entrar();$('#salir').onclick=()=>salir();
-document.querySelectorAll('[data-sala]').forEach(b=>b.onclick=()=>entrar(b.dataset.sala));
-const fases=()=>document.querySelectorAll('[data-fase]').forEach(b=>b.setAttribute('aria-pressed',casa.estado.fase===+b.dataset.fase));
-document.querySelectorAll('[data-fase]').forEach(b=>b.onclick=()=>lista.then(()=>{if(!casa)return;casa.poner('fase',+b.dataset.fase);fases();dirty=true}));
-$('#tejado').onchange=e=>lista.then(()=>{if(!casa)return;casa.poner('techo',e.target.checked);ren.shadowMap.needsUpdate=true;dirty=true});
+document.querySelectorAll('[data-entrar]').forEach(b=>b.onclick=()=>entrar(b.dataset.entrar));$('#salir').onclick=()=>salir();
+const fases=()=>document.querySelectorAll('[data-fase]').forEach(b=>b.setAttribute('aria-pressed',dentro.c.estado.fase===+b.dataset.fase));
+document.querySelectorAll('[data-fase]').forEach(b=>b.onclick=()=>{dentro.c.poner('fase',+b.dataset.fase);fases();dirty=true});
+$('#tejado').onchange=e=>{dentro.techo=e.target.checked;dentro.c.poner('techo',dentro.techo);ren.shadowMap.needsUpdate=true;dirty=true};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&paseo.activo&&!$('#creditos').open)salir()});
-const lista=new Promise(r=>setTimeout(r,60)).then(()=>cargar(EV,ren.capabilities.getMaxAnisotropy())).then(c=>{casa=c;scene.add(c.grupo);c.modo(mode);c.poner('techo',$('#tejado').checked);casas();fases();dirty=true})
-  .catch(e=>{console.error(e);$('#entrar').textContent='No se ha podido cargar la casa'});
-window.__app={setMode,go,cam,ren,labels,entrar,salir,lista,paseo};
+let turno=new Promise(r=>setTimeout(r,60)); // de uno en uno, para no parar la página
+for(const e of Object.values(ED))turno=e.lista=turno.then(()=>cargar(e.id,EV,ren.capabilities.getMaxAnisotropy())).then(c=>{e.c=c;c.grupo.visible=false;scene.add(c.grupo);c.modo(mode);verDetalle();casas();dirty=true})
+  .catch(x=>{console.error(x);const b=$(`[data-entrar=${e.id}]`);b.textContent='No se ha podido cargar: '+P.sitios[e.id].t});
+const lista=turno;
+window.__app={setMode,go,cam,ren,labels,entrar,salir,lista,paseo,ED};
 function size(){const w=el.parentElement.clientWidth,h=el.parentElement.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
 if(el.parentElement.clientWidth<561)$('#ctl').open=$('#casa').open=false;new ResizeObserver(size).observe(el.parentElement);size();go('aire',true);setMode('ev');ctl.addEventListener('change',()=>dirty=true);ctl.addEventListener('start',()=>fly=null);
 const q=new THREE.Vector3();
