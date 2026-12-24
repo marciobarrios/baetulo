@@ -24,7 +24,8 @@ export async function cargar(EV, aniso) {
   const lineal = Uint16Array.from({length: 256}, (_, i) => new THREE.Color().setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r * 65535);
   const ev = EV.map(h => new THREE.Color(h));
   const base = {side: THREE.DoubleSide, vertexColors: true};
-  const conMapa = {lightMap: luz, lightMapIntensity: Math.PI};
+  // las superficies grandes solo tienen cara buena: el dorso queda dentro del muro
+  const conMapa = {side: THREE.FrontSide, lightMap: luz, lightMapIntensity: Math.PI};
   const evLuz = new THREE.MeshBasicMaterial({...base, ...conMapa}), evVert = new THREE.MeshBasicMaterial(base), mats = {};
 
   const grupo = new THREE.Group(); grupo.name = 'Casa dels Dofins';
@@ -57,6 +58,7 @@ export async function cargar(EV, aniso) {
     grupo.add(m); return m;
   });
 
+  const cajas = [0, 1, 2].map(f => I.obstaculos.filter(c => !c[6] || c[6] === f));
   const estado = {fase: 1, techo: true};
   const ver = () => { for (const m of partes) { const d = m.userData; m.visible = (!d.fase || d.fase === estado.fase) && (estado.techo || !d.techo); } };
   ver(); grupo.updateMatrixWorld(true);
@@ -66,6 +68,8 @@ export async function cargar(EV, aniso) {
     modo(m) { for (const p of partes) { p.geometry.setAttribute('color', p.userData.col[m]); p.material = m === 'ev' ? p.userData.evMat : p.userData.mat; } },
     visibles: () => grupo.visible ? partes.filter(m => m.visible) : [],
     solidos: () => grupo.visible ? partes.filter(m => m.visible && m.userData.grande && !m.userData.techo) : [],
+    // cajas de muebles y columnas de la fase visible: [x0, z0, y0, x1, z1, y1, fase]
+    obstaculos: () => grupo.visible ? cajas[estado.fase] : [],
     objeto(hit) { const d = hit.object.userData; if (!d.id) return null; const [nombre, e] = I.objetos[d.id[hit.face.a]]; return {nombre, e, evidencia: EVN[e]}; },
   };
 }

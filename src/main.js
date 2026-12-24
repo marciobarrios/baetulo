@@ -203,22 +203,24 @@ function showCasa(o){const s=P.sitios.dofins;show('dofins',o.e);info.querySelect
   info.querySelector('.src').textContent='Fuente: '+(o.e===2?'ninguna':P.fuentes[s.f])+(FOTO[o.nombre]?'. '+FOTO[o.nombre]:'');info.querySelector('.ir')?.remove()}
 const ZP=-.8,SALAS={ // píxeles de la planta publicada: dónde se está y hacia dónde se mira
   puerta:[[295,752,.1],[573,752,1.5]],atrio:[[372,792,0],[573,735,1.35]],tablino:[[684,756,0],[480,748,.9]],triclinio:[[520,608,0],[400,520,.9]],
-  oecus:[[700,990,ZP],[600,840,ZP+1.3]],peristilo:[[738,1335,ZP],[668,1006,.5]],patio:[[1055,800,-.12],[860,600,.4]]};
+  oecus:[[700,990,ZP],[600,840,ZP+1.3]],peristilo:[[717,1335,ZP],[668,1006,.5]],patio:[[1055,800,-.12],[860,600,.4]]};
 const paseo=crearPaseo({cam,el,suelo:(x,z)=>enSolar({x,z})?null:H(x,-z)+.42,
   // dentro del solar basta con la casa; en la calle cuenta todo
   solidos:(x,z)=>[...(casa?.solidos()??[]),...(enSolar({x,z},1)?[]:['casas','volumen','publicos','muralla','teatro']).map(k=>meshes[k]).filter(m=>m.visible)],
+  obstaculos:()=>casa?.obstaculos()??[],
   alPisar:h=>{const o=h&&casa?.objeto(h);$('#aqui').textContent=o?o.nombre+' · '+evn[o.e].toLowerCase():'Calle'},alTocar:tocar});
 async function entrar(sala='puerta'){const b=$('#entrar');b.disabled=true;try{await lista}finally{b.disabled=false}if(!casa)return;
   if(!meshes.casas.visible)$('[data-layer=casas]').click();
   fly=null;ctl.enabled=false;info.hidden=true;cam.fov=68;cam.near=.08;cam.updateProjectionMatrix();document.body.classList.add('dentro');$('#casa').hidden=false;$('#ctl').open=false;if(mode==='ev')setMode('nat');
   const[a,b_]=SALAS[sala];paseo.entrar(aMundo(...a),aMundo(...b_));dirty=true}
 function salir(quieto){paseo.salir();ctl.enabled=true;cam.fov=38;cam.near=.5;cam.updateProjectionMatrix();document.body.classList.remove('dentro');$('#casa').hidden=true;info.hidden=true;if(!quieto){go('casa',true)}dirty=true}
+document.querySelectorAll('.creditos').forEach(b=>b.onclick=()=>$('#creditos').showModal());
 $('#entrar').onclick=()=>entrar();$('#salir').onclick=()=>salir();
 document.querySelectorAll('[data-sala]').forEach(b=>b.onclick=()=>entrar(b.dataset.sala));
 const fases=()=>document.querySelectorAll('[data-fase]').forEach(b=>b.setAttribute('aria-pressed',casa.estado.fase===+b.dataset.fase));
 document.querySelectorAll('[data-fase]').forEach(b=>b.onclick=()=>lista.then(()=>{if(!casa)return;casa.poner('fase',+b.dataset.fase);fases();dirty=true}));
 $('#tejado').onchange=e=>lista.then(()=>{if(!casa)return;casa.poner('techo',e.target.checked);ren.shadowMap.needsUpdate=true;dirty=true});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&paseo.activo)salir()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&paseo.activo&&!$('#creditos').open)salir()});
 const lista=new Promise(r=>setTimeout(r,60)).then(()=>cargar(EV,ren.capabilities.getMaxAnisotropy())).then(c=>{casa=c;scene.add(c.grupo);c.modo(mode);c.poner('techo',$('#tejado').checked);casas();fases();dirty=true})
   .catch(e=>{console.error(e);$('#entrar').textContent='No se ha podido cargar la casa'});
 window.__app={setMode,go,cam,ren,labels,entrar,salir,lista,paseo};

@@ -22,4 +22,7 @@ if 'evidencia' in op:
         if o.type=='MESH' and 'evidencia' in o:
             for s in o.material_slots: s.material=ms[o['evidencia']]
 if a[0]=='0': S.render.resolution_x=S.render.resolution_y=1000
-S.render.image_settings.file_format='PNG'; bpy.ops.render.render(write_still=True)
+S.render.image_settings.file_format='PNG'; S.render.metadata_input='SCENE'
+for p in S.render.bl_rna.properties: # sin rutas ni datos del equipo en la imagen
+    if p.identifier.startswith('use_stamp') and p.type=='BOOLEAN' and not p.is_readonly: setattr(S.render,p.identifier,False)
+bpy.ops.render.render(write_still=True)

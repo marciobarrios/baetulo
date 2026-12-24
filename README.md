@@ -15,7 +15,7 @@ bun run build     # genera baetulo.html
 
 `baetulo.html` es un único archivo, sin servidor ni conexión: basta con abrirlo.
 
-Dentro de la casa: arrastrar para mirar, tocar el suelo o usar WASD o las flechas para andar, `Esc` para volver a la ciudad.
+Dentro de la casa: arrastrar para mirar, tocar el suelo o usar WASD o las flechas para andar, `Esc` para volver a la ciudad. Las paredes, las columnas y los muebles cierran el paso.
 
 ## Qué hay
 
@@ -47,7 +47,19 @@ Metros. `u` va paralela a la costa, positiva hacia el noreste; `v`, hacia la mon
 
 La casa se lee en píxeles de la planta publicada (22,9 px = 1 m). En la ciudad está centrada en su manzana, con el atrio a la altura de la calle de la entrada: es un ajuste, no una cota medida.
 
-## Fuentes y licencias
+## Qué es y qué no es
 
-- Ciudad: fuentes en `data/plan.json`. Relieve: ICGC, CC BY 4.0. Calles actuales: © colaboradores de OpenStreetMap, ODbL.
-- Casa: [casa-dofins/CREDITOS.md](casa-dofins/CREDITOS.md). Los mosaicos derivan de fotos de Enric en Wikimedia Commons, **CC BY-SA 4.0**: al publicarlos hay que citar al autor, indicar los cambios y mantener la licencia.
+Es una interpretación divulgativa hecha con datos públicos. No es un trabajo arqueológico ni está relacionada con el Museu de Badalona. Los alzados, tejados, muebles y jardines son hipotéticos o inventados, y así están marcados. Si ves un error o conoces una fuente mejor, abre una *issue*.
+
+## Licencias
+
+| Qué | Licencia |
+|---|---|
+| Código (`src/`, `*.py`, `*.sh`) | [MIT](LICENSE) |
+| Modelo de la casa, texturas propias, imágenes y `web/` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), porque incluyen los mosaicos |
+| `data/plan.json` | CC BY-SA 4.0; las fuentes están en el propio archivo |
+| `data/terrain.json` | Derivado del modelo de elevaciones del ICGC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
+| `data/modern.json` | © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Texturas de Poly Haven | CC0 |
+
+Los mosaicos derivan de fotos de Enric en Wikimedia Commons (CC BY-SA 4.0). Los enlaces, los cambios y el resto de fuentes de la casa están en [casa-dofins/CREDITOS.md](casa-dofins/CREDITOS.md). Al reutilizar el modelo o las imágenes, cita este proyecto y a Enric.

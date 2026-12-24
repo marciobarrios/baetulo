@@ -93,32 +93,105 @@ def revol(n,perfil,p,m,c,ev,seg=20,rot=None):
     for i in range(seg):
         for j in range(k-1): a=i*k+j; b=((i+1)%seg)*k+j; F.append((a,b,b+1,a+1))
     return obj(n,V,F,m,c,ev,smooth=True)
-ZOC=.5; cnt=[0]
-def muro(n,eje,f,a,b,z0,ta,tb,huecos=(),conocido=(),ev=1,m=None,hz=None):
+def libres(lo,hi,tapas):
+    """partes de [lo,hi] que no cubre ninguna tapa"""
+    r=[(lo,hi)]
+    for a,b in tapas: r=[q for x,y in r for q in((x,min(y,a)),(max(x,b),y)) if q[1]-q[0]>.002]
+    return r
+ZOC=.5; SOL=0 # SOL: solape entre piezas; con caras coplanares, solapar hornea ruido negro en la franja común
+MUROS=[]
+def muro(n,eje,f,a,b,z0,ta,tb,huecos=(),conocido=(),ev=1,m=None,hz=None): MUROS.append(dict(n=n,eje=eje,f=f,a=a,b=b,z0=z0,ta=ta,tb=tb,huecos=huecos,conocido=conocido,ev=ev,m=m,hz=hz))
+def recorte(w,fin):
+    """Muro que ocupa ya la esquina, o None. Si lo hay, este acaba al tocarlo y no lo atraviesa"""
+    p,alto=(w['b'],w['tb']) if fin else (w['a'],w['ta']); f=w['f']
+    for i,c in enumerate(MUROS):
+        if c['eje']==w['eje'] or abs(c['f']-p)>3 or not c['a']-3<=f<=c['b']+3 or c['z0']>w['z0']+.01: continue
+        if any(x-7<f<y+7 for x,y,*_ in c['huecos']): continue
+        hc=c['ta']+(c['tb']-c['ta'])*min(1,max(0,(f-c['a'])/(c['b']-c['a'])))
+        if min(abs(c['a']-f),abs(c['b']-f))<=3: # esquina: cede el más bajo; si empatan, el que corre en y
+            if alto<hc-.02 or (abs(alto-hc)<=.02 and w['eje']=='y'): return i
+        elif alto<=hc+.02: return i
+    return None
+def solapa(n,eje,f,a,b):
+    for c in MUROS:
+        if c['n']==n: return False
+        if c['eje']==eje and abs(c['f']-f)<3 and min(b,c['b'])-max(a,c['a'])>3: return True
+def sobre(eje,f,p): # el extremo pasa por encima de un muro más bajo que sigue a ambos lados: se mete 3 mm
+    return any(c['eje']!=eje and abs(c['f']-p)<=3 and c['a']+3<f<c['b']-3 for c in MUROS)
+def esquinas(i):
+    """extremos del muro i en los que otro acaba contra él: [(px del extremo, altura del otro al tocarlo)]"""
+    w=MUROS[i]; r=[]
+    for c in MUROS:
+        for fin in(False,True):
+            if recorte(c,fin)!=i: continue
+            for p in(w['a'],w['b']):
+                if abs(c['f']-p)<=3: k=G/((c['b']-c['a'])/22.9+G); r.append((p,c['tb']+(c['ta']-c['tb'])*k if fin else c['ta']+(c['tb']-c['ta'])*k))
+    return r
+def sigue(i,fin):
+    """altura del muro que continúa en la misma línea a partir de este extremo, si no hay otro cruzado que los separe"""
+    w=MUROS[i]
+    if recorte(w,fin) is not None: return None
+    for c in MUROS:
+        if c is not w and c['eje']==w['eje'] and abs(c['f']-w['f'])<3 and abs((c['a']-w['b']) if fin else (c['b']-w['a']))<=3 and recorte(c,not fin) is None: return c['ta'] if fin else c['tb']
+def levanta(n,eje,f,a,b,z0,ta,tb,huecos,conocido,ev,m,hz,ra,rb,esq=(),ja=None,jb=None):
     """eje 'x': corre en x con y=f; 'y': corre en y con x=f. ta/tb altura en a y b.
     huecos: (a,b,z_abajo,z_arriba). conocido: tramos excavados (px). El zócalo va aparte para mostrar la evidencia."""
-    cnt[0]+=1; e=cnt[0]*.0007; m=m or CAL
+    e=.004*solapa(n,eje,f,a,b); m=m or CAL # dos muros en la misma línea: el segundo, algo más fino
     C=(lambda p:X(p)) if eje=='x' else (lambda p:-Y(p)); fx=Y(f) if eje=='x' else X(f)
-    A,B=C(a)-G/2+e,C(b)+G/2-e; h=G/2-e; H=lambda t:ta+(tb-ta)*min(1,max(0,(t-A)/(B-A)))-e
+    A,B=C(a)-G/2+e,C(b)+G/2-e; h=G/2-e; A0,B0=A,B; A+=.003*sobre(eje,f,a); B-=.003*sobre(eje,f,b); A=C(a)+G/2-SOL if ra is not None else A; B=C(b)-G/2+SOL if rb is not None else B; A=A if ja is None else C(a)+G/2; H=lambda t:ta+(tb-ta)*min(1,max(0,(t-A0)/(B0-A0)))-e
     P=lambda t,s,z:(t,fx+s,z) if eje=='x' else (fx+s,-t,z)
-    hu=sorted((C(p),C(q),lo,hi) for p,q,lo,hi in huecos); co=[(C(p)-.02,C(q)+.02) for p,q in conocido]
-    ct=sorted({A,B,*[v for q in hu for v in q[:2]],*[min(B,max(A,v)) for q in co for v in q]})
+    hu=sorted((C(p),C(q),lo,hi) for p,q,lo,hi in huecos); co=[(C(p),C(q)) for p,q in conocido]
+    # el trozo de esquina va aparte: así la cara que tapa el otro muro queda oculta entera y se elimina
+    es=[(C(p)-G/2,C(p)+G/2,z) for p,z in esq]
+    ct=sorted({A,B,*[v for x,y,_ in es for v in(x,y) if A<v<B],*[v for q in hu for v in q[:2]],*[min(B,max(A,v)) for q in co for v in q]})
+    ct=[t for i,t in enumerate(ct) if i==0 or t-ct[i-1]>=.03 or t==B]; ct=[t for i,t in enumerate(ct) if i in(0,len(ct)-1) or ct[-1]-t>=.03] # sin tramos de centímetros
+    piezas=[]
     for t0,t1 in zip(ct,ct[1:]):
-        if t1-t0<.015: continue
         mid=(t0+t1)/2; op=next((q for q in hu if q[0]<mid<q[1]),None); kn=any(q[0]<mid<q[1] for q in co)
         zz=(z0+ZOC if hz is None else hz)-e; zu=min(zz,op[2]-.012) if op else 0; alto=ev if ev==2 else 1
         part=[(z0-.35,zz,0 if kn else ev,PIE,'zócalo'),(zz,None,ev if ev==2 else 1,m,'alzado')] if not op else [(z0-.35,zu,0 if kn else ev,PIE,'umbral'),(zu,op[2] if op[2]>zz else zu,alto,m,'antepecho'),(op[3],None,alto,m,'dintel')]
+        ze=[z for x,y,z in es if x-.01<mid<y+.01]
+        if ze and not op:
+            zs=sorted({z for z in ze if zz+.05<z<min(H(t0),H(t1))-.02}); part=part[:1]+[(p,q,alto,m,'alzado') for p,q in zip([zz]+zs,zs+[None])]
         g=.03 # el zócalo sobresale
         for lo,hi,v,mm,nn in part:
             if hi is not None and hi<=lo: continue
             s=h+(g if nn=='zócalo' else 0)
             hh=(lambda t:hi) if hi is not None else H
             if hh(t0)<=lo: continue
-            q=[P(t0,-s,lo),P(t1,-s,lo),P(t1,s,lo),P(t0,s,lo),P(t0,-s,hh(t0)),P(t1,-s,hh(t1)),P(t1,s,hh(t1)),P(t0,s,hh(t0))]
-            obj(f'{n} · {nn}',q,CF,mm,'Muros',v)
-        if op and op[2]<=z0+.05: # jambas y dintel de madera
-            for t in(t0,t1): obj(f'{n} · jamba',[P(t-.06,-h-.02,z0),P(t+.06,-h-.02,z0),P(t+.06,h+.02,z0),P(t-.06,h+.02,z0),P(t-.06,-h-.02,op[3]),P(t+.06,-h-.02,op[3]),P(t+.06,h+.02,op[3]),P(t-.06,h+.02,op[3])],CF,MAD,'Columnas y vigas',2)
-            obj(f'{n} · cargadero',[P(t0-.2,-h-.025,op[3]),P(t1+.2,-h-.025,op[3]),P(t1+.2,h+.025,op[3]),P(t0-.2,h+.025,op[3]),P(t0-.2,-h-.025,op[3]+.18),P(t1+.2,-h-.025,op[3]+.18),P(t1+.2,h+.025,op[3]+.18),P(t0-.2,h+.025,op[3]+.18)],CF,MAD,'Columnas y vigas',2)
+            piezas.append((t0,t1,lo,hh(t0),hh(t1),s,mm,v,nn))
+    # carpintería: una vez por hueco (un hueco puede quedar partido en varios tramos)
+    for t0,t1,b0,b1 in hu:
+        def palo(q,x0,x1,k,y0,y1): obj(f'{n} · {q}',[P(x0,-k,y0),P(x1,-k,y0),P(x1,k,y0),P(x0,k,y0),P(x0,-k,y1),P(x1,-k,y1),P(x1,k,y1),P(x0,k,y1)],CF,MAD,'Columnas y vigas',2)
+        if b0<=z0+.05: # jambas y dintel; las jambas acaban 1 mm bajo el cargadero para que sus vértices reciban luz
+            for t in(t0,t1): palo('jamba',t-.06,t+.06,h+.045,z0,b1-.013)
+            palo('cargadero',t0-.2,t1+.2,h+.05,b1-.012,b1+.18)
+        else: # ventana: marco que tapa el canto entre la pintura y el muro
+            k=h+.055
+            for x0,x1,y0,y1 in((t0-.05,t0+.03,b0-.05,b1+.05),(t1-.03,t1+.05,b0-.05,b1+.05),(t0+.03,t1-.03,b0-.05,b0+.03),(t0+.03,t1-.03,b1-.03,b1+.05)): palo('marco',x0,x1,k,y0,y1)
+    # Cada pieza va sin las caras que tapa la vecina, que asomaban como una línea negra en las juntas,
+    # y se solapa unos milímetros con ella para que no quede ninguna rendija.
+    for t0,t1,lo,h0,h1,s,mm,v,nn in piezas:
+        u0,u1=t0-(SOL if t0!=ct[0] else 0),t1+(SOL if t1!=ct[-1] else 0)
+        bis=g if s>h else 0 # el zócalo acaba en bisel contra el muro
+        w0,w1=u0,u1 # borde superior del bisel
+        if bis and t0==ct[0] and ra is None and ja is None: u0-=g
+        if bis and t1==ct[-1] and rb is None and jb is None: u1+=g
+        V=[P(u0,-s,lo),P(u1,-s,lo),P(u1,s,lo),P(u0,s,lo),P(u0,-s,h0-bis),P(u1,-s,h1-bis),P(u1,s,h1-bis),P(u0,s,h0-bis)]; F=[CF[2],CF[4]]
+        if nn in('zócalo','umbral','dintel'): F.append(CF[0])
+        if bis: V+=[P(w0,-h,h0),P(w1,-h,h1),P(w1,h,h1),P(w0,h,h0)]; F+=[(4,5,9,8),(6,7,11,10),(8,9,10,11)] # la tapa solo se ve si se oculta el alzado
+        else: F.append(CF[1])
+        for t,u,w_,ht,ini in((t0,u0,w0,h0,True),(t1,u1,w1,h1,False)):
+            tapas=[(o[2],o[3] if not ini else o[4]) for o in piezas if (o[1] if ini else o[0])==t and o[5]>=s-1e-6]
+            r_=ra if ini else rb
+            if t==(ct[0] if ini else ct[-1]) and r_ is not None and nn!='zócalo': # lo que tapa el muro contra el que acaba
+                c=MUROS[r_]; k=lambda p:c['ta']+(c['tb']-c['ta'])*min(1,max(0,(p-c['a'])/(c['b']-c['a']))); tapas.append((-9,min(k(f-7),k(f+7))-.003))
+            j_=ja if ini else jb
+            if t==(ct[0] if ini else ct[-1]) and j_ is not None and nn!='zócalo': tapas.append((-9,j_-.003))
+            for a,b_ in libres(lo,ht-bis,tapas):
+                k=len(V); V+=[P(u,-s,a),P(u,s,a),P(u,s,b_),P(u,-s,b_)]; F.append((k+3,k+2,k+1,k) if ini else (k,k+1,k+2,k+3))
+                if bis and b_>=ht-bis-1e-6: k=len(V); V+=[P(u,-s,b_),P(u,s,b_),P(w_,h,ht),P(w_,-h,ht)]; F.append((k+3,k+2,k+1,k) if ini else (k,k+1,k+2,k+3))
+        obj(f'{n} · {nn}',V,F,mm,'Muros',v)
 # alturas (todas hipotéticas)
 HA,HW,HE,HS=5.9,5.1,3.7,4.7
 D=2.3
@@ -154,6 +227,8 @@ muro('Patio, cierre este','y',1081,495,860,ZH,2.5,2.5,[(700,740,ZH,2.2)])
 muro('Peristilo, cierre oeste','y',353,1006,1419,ZP,2.75,2.75)
 muro('Peristilo, cierre este','y',1081,1068,1419,ZP,2.75,2.75)
 muro('Peristilo, cierre sur','x',1419,353,1081,ZP,2.75,2.75)
+for i,w in enumerate(MUROS): levanta(**w,ra=recorte(w,False),rb=recorte(w,True),esq=esquinas(i),ja=sigue(i,False),jb=sigue(i,True))
+print('muros en línea:',[(w['n'],e) for i,w in enumerate(MUROS) for e in(False,True) if sigue(i,e) is not None]); print('encuentros recortados:',sum(recorte(w,e) is not None for w in MUROS for e in(False,True)),'de',2*len(MUROS))
 # ---------- pavimentos
 def suelo(n,a,b,c,d,z,m,ev,t=.0,uvm=None):
     x0,x1,y0,y1=X(a),X(b),Y(d),Y(c); w=(lambda u,v:(u,v)) if not uvm else uvm
@@ -192,16 +267,23 @@ def pintura(n,m,alto,z0,cara,f,a,b,top0,top1,huecos=()):
     ej='x' if cara in 'NS' else 'y'; s={'N':1,'S':-1,'E':1,'O':-1}[cara]; h=G/2+.034
     C=(lambda p:X(p)) if ej=='x' else (lambda p:-Y(p)); fx=(Y(f) if ej=='x' else X(f))+s*h
     A,B=C(a)+h,C(b)-h; T=lambda t:top0+(top1-top0)*(t-A)/(B-A)
-    hu=sorted((max(A,C(p)-.06),min(B,C(q)+.06),lo,hi+.18) for p,q,lo,hi in huecos); ct=sorted({A,B,*[v for q in hu for v in q[:2]]})
-    V=[];F=[];U=[]
+    # el hueco de las puertas se agranda para dejar sitio a jambas y cargadero
+    hu=[]
+    for p,q,lo,hi in huecos: k=.045 if lo<=z0+.05 else 0; hu.append((max(A,C(p)-k),min(B,C(q)+k),lo,hi+(.165 if k else .18)))
+    ct=sorted({A,B,*[v for q in hu for v in q[:2]]}); zs=sorted({z0,*[v for q in hu for v in q[2:] if v>z0+.01]})
+    # rejilla de vértices compartidos: una sola pieza por pared, sin rendijas ni saltos de luz
+    V=[];F=[];U=[];nv={}
+    def vert(t,z):
+        k=(round(t,5),round(z,5))
+        if k not in nv: nv[k]=len(V); V.append((t,fx,z) if ej=='x' else (fx,-t,z))
+        return nv[k]
     for t0,t1 in zip(ct,ct[1:]):
-        op=next((q for q in hu if q[0]<(t0+t1)/2<q[1]),None)
-        for lo,hi in(((z0,None),) if not op else ((z0,op[2]),(op[3],None))):
-            h0,h1=(T(t0),T(t1)) if hi is None else (hi,hi)
-            if h0<=lo+.01: continue
+        for i,lo in enumerate(zs):
+            hi=zs[i+1] if i+1<len(zs) else None; h0,h1=(T(t0),T(t1)) if hi is None else (hi,hi)
+            if any(q[0]<(t0+t1)/2<q[1] and q[2]<=lo+.01 and lo<q[3]-.01 for q in hu): continue
             q=[(t0,lo),(t1,lo),(t1,h1),(t0,h0)]
             if cara in 'NE': q=q[::-1] # normal hacia la habitación
-            k=len(V); V+=[(t,fx,z) if ej=='x' else (fx,-t,z) for t,z in q]; F.append(tuple(range(k,k+4))); U+=[(t/2.4,(z-z0)/alto) for t,z in q]
+            F.append([vert(t,z) for t,z in q]); U+=[(t/2.4,(z-z0)/alto) for t,z in q]
     if V: obj('Pintura '+n,V,F,m,'Pinturas',ev_p.get(n,2),U)
 ev_p={'hab. 7':1,'hab. 8':1,'oecus':1,'hab. 10':1,'atrio':1}
 pm=lambda n,f:mat('Pintura: '+n,f,rough=.55)
