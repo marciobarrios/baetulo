@@ -1,0 +1,41 @@
+{
+ "nota": "Metros. u = paralelo a la costa (positivo hacia el noreste), v = hacia la montaña. Origen: centro del recinto. e: 0 excavado, 1 deducido, 2 inventado.",
+ "origen": {"crs":"EPSG:25831","E":437019.5,"N":4589313.4,"giro_grados":33.0,"error_estimado_m":5},
+ "fuentes": {
+  "A":"Museu de Badalona, Carrer dels Arbres 3-22, fig. 1 y texto",
+  "B":"Tesis UAB «L'arquitectura domèstica de les ciutats romanes a Catalunya», cap. 4.2 y 6",
+  "C":"El Diari de Badalona, noticia sobre el foro",
+  "D":"ICGC, modelo de elevaciones 25 cm (2022), CC BY 4.0",
+  "E":"OpenStreetMap, ODbL"
+ },
+ "recinto": {"u":130.5,"v":206.5},
+ "cardines": [
+  {"n":"Cardo VI","c":-93.6,"w":5},{"n":"Cardo V","c":-57.4,"w":5},{"n":"Cardo IV","c":-21.3,"w":5},
+  {"n":"Cardo maximus","c":19.1,"w":8},{"n":"Cardo II","c":54.5,"w":5},{"n":"Cardo I","c":91.9,"w":5}],
+ "decumani": [
+  {"n":"Decumanus VIII","c":164.7,"w":5},{"n":"Decumanus VII","c":119.4,"w":5},{"n":"Decumanus VI","c":72.6,"w":5},
+  {"n":"Decumanus V","c":27.4,"w":5},{"n":"Decumanus IV","c":-20.6,"w":5},{"n":"Decumanus III","c":-67,"w":5},
+  {"n":"Decumanus maximus","c":-111,"w":9},{"n":"Decumanus I (Vía Augusta)","c":-179.8,"w":5}],
+ "tramos_excavados": [
+  {"eje":"c","i":3,"a":38,"b":78},{"eje":"c","i":3,"a":-148,"b":-115},{"eje":"c","i":4,"a":-165,"b":-115},
+  {"eje":"d","i":6,"a":23,"b":57},{"eje":"d","i":7,"a":-122,"b":-98},{"eje":"d","i":7,"a":120,"b":160}],
+ "excavaciones": [
+  [-40,120,0,145],[-15.7,42.5,18,70.4],[24,43.5,45,69],[-14,2,-7,13],[23,7,30,14],[63,-3,77,18],
+  [111,5,179,37],[-59,-82,-42,-65],[20,-107,48.5,-95],[15,-167,51.5,-114],[53,-165,77,-114],
+  [97.5,-176,120,-157.5],[129.6,-178,162,-150],[120,-138.5,135,-129],[-121,-180,-100,-161],[-76,-177,-53,-163],[-59,-218,-50,-203],[22,-213,47,-191.5]],
+ "sitios": {
+  "dofins":{"t":"Casa dels Dofins","e":0,"p":[0,56],"x":"Planta parcial excavada, con un atrio de 10,45 × 9 m, mosaicos y, en una segunda fase, elaboración de vino. La altura y el tejado son hipotéticos.","f":"B"},
+  "heura":{"t":"Casa de l'Heura","e":0,"p":[38,56],"x":"Vecina de la Casa dels Dofins, al otro lado del cardo maximus. Planta parcial excavada; alzado hipotético.","f":"B"},
+  "termas":{"t":"Termas","e":0,"p":[67,-141],"x":"Conservadas bajo el museo actual. La posición sale del plano publicado; el reparto de salas y las alturas están simplificados.","f":"A, B"},
+  "tiendas":{"t":"Casas y tiendas del decumanus","e":0,"p":[37,-135],"x":"Zona excavada bajo la plaza de Font i Cussó, hoy parte del museo. Aquí solo se representa la manzana, no cada tabique.","f":"A"},
+  "foro":{"t":"Foro","e":1,"p":[-20,-46],"x":"Situado como en el plano de la tesis: dos manzanas, unos 3.000 m². La prensa habla de casi 5.000 m² y hay otra hipótesis que lo extiende cuesta abajo. Los pórticos son inventados.","f":"B, C"},
+  "templo":{"t":"Templo","e":1,"p":[2,-40],"x":"Bajo la iglesia de Santa Maria hay una esquina que se interpreta como parte del podio. Tamaño, orientación y columnas son inventados.","f":"B, C"},
+  "teatro":{"t":"Teatro","e":1,"p":[-66,-87.7],"x":"44 m de diámetro según los cimientos parciales. Probablemente del siglo II, posterior a buena parte de la ciudad. Altura y escena hipotéticas.","f":"A, B"},
+  "muralla":{"t":"Muralla","e":1,"p":[-130,60],"x":"Recinto de 413 × 261 m. El trazado es una hipótesis publicada; altura, número y forma de las torres son inventados.","f":"A"},
+  "puerta":{"t":"Puerta oriental","e":0,"p":[131,-180],"x":"En los años 30 aparecieron aquí la muralla, una torre que defendía la puerta y un tramo de la Vía Augusta, casi junto al mar.","f":"A"},
+  "calle":{"t":"Calle","e":1,"x":"Retícula propuesta a partir de los colectores de los cardines y de los edificios localizados. Calles de 5 m; las dos principales, de 8 y 9 m.","f":"A, B"},
+  "callex":{"t":"Calle, tramo documentado","e":0,"x":"Tramo localizado en excavación. Extensión aproximada.","f":"A"},
+  "casa":{"t":"Casa de relleno","e":2,"x":"Inventada. Arriba se colocan casas grandes con atrio y abajo parcelas pequeñas, como describen las fuentes para cada zona.","f":"A (solo el tipo de barrio)"},
+  "arbol":{"t":"Vegetación","e":2,"x":"Decorativa.","f":"ninguna"}
+ }
+}

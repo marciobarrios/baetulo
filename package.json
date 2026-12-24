@@ -1,0 +1,10 @@
+{
+  "name": "baetulo",
+  "private": true,
+  "scripts": {
+    "build": "./build.sh",
+    "casa": "cd casa-dofins && blender -b -P casa.py && blender -b casa-dofins.blend --python-exit-code 3 -P exportar_web.py"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baetulo en volúmenes</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}/*SIZE*/
+#app{position:relative;overflow:hidden;font:14px/1.45 "Avenir Next",Seravek,Ubuntu,"Segoe UI",sans-serif;color:#2b2a26;background:#cfdde0}
+#v{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font:600 12px/1 inherit;font-family:inherit;white-space:nowrap;padding:6px 8px;border:0;border-radius:4px;background:#2b2a26;color:#fff;pointer-events:auto;cursor:pointer}
+.lb:hover{background:#5a4218}.lb.now{background:#b91c4b;pointer-events:none}
+.pn{position:absolute;background:#faf7f0;border-radius:8px;padding:14px;box-shadow:0 1px 2px #0003,0 6px 20px #0002}
+#ctl{left:12px;top:12px;width:232px}
+#ctl summary{font-weight:700;font-size:16px;cursor:pointer}
+.row{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.row button,#glb{font:inherit;font-size:13px;padding:6px 9px;border:1px solid #c9c1b0;border-radius:5px;background:#fff;color:inherit;cursor:pointer}
+.row button:hover,#glb:hover{border-color:#6b6250}.row button[aria-pressed=true]{background:#2b2a26;color:#fff;border-color:#2b2a26}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{margin-top:10px}
+#legend{margin:10px 0 0;padding:0;list-style:none;font-size:13px}#legend li{display:flex;gap:8px;align-items:center;padding:2px 0}#legend i{width:14px;height:14px;border-radius:3px;flex:none}
+#glb{margin-top:10px;width:100%}
+#info{right:12px;bottom:12px;width:min(320px,calc(100% - 24px))}#info h2{margin:0;font-size:16px}#info p{margin:6px 0 0}#info .src{font-size:12px;color:#625c50}
+.ev{font-weight:600;font-size:13px;display:flex;gap:7px;align-items:center}.ev:before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
+#cr{position:absolute;left:12px;bottom:8px;font-size:11px;color:#fff;text-shadow:0 1px 2px #0009;pointer-events:none}
+.row button,#glb,.ir{font:inherit;font-size:13px}.ir{margin-top:10px;padding:7px 11px;border:0;border-radius:5px;background:#2b2a26;color:#fff;cursor:pointer}.ir:hover{background:#5a4218}.ir:disabled{opacity:.6;cursor:progress}
+#entrar{width:100%}.dentro #labels,.dentro #ctl,.dentro #cr{display:none}
+#casa{left:12px;top:12px;width:232px}#casa summary{font-weight:700;font-size:16px;cursor:pointer}#casa p{margin:4px 0 0;font-size:13px;color:#625c50}#aqui{display:block;font-weight:500;font-size:13px;margin-top:2px}
+@media(max-width:560px){#ctl{width:auto;right:12px;padding:10px 12px}#casa{width:auto;right:12px;padding:10px 12px}#casa .ayuda{display:none}#casa .row{margin-top:6px}#cr{display:none}}
+</style></head><body><div id="app"><canvas id="v" aria-label="Maqueta 3D de Baetulo"></canvas><div id="labels"></div>
+<details class="pn" id="ctl" open><summary>Baetulo en volúmenes</summary>
+<div class="row"><button data-mode="ev">Evidencia</button><button data-mode="nat">Materiales</button></div>
+<ul id="legend"><li><i style="background:#d9982b"></i>Excavado (alzado hipotético)</li><li><i style="background:#3f8f95"></i>Deducido</li><li><i style="background:#b9b4ab"></i>Inventado</li></ul>
+<div class="row"><button data-view="aire">Aire</button><button data-view="mar">Mar</button><button data-view="foro">Foro</button><button data-view="calle">Calle</button><button data-view="casa">Casa</button></div>
+<button class="ir" id="entrar">Entrar en la Casa dels Dofins</button>
+<div class="ly"><label><input type="checkbox" data-layer="moderno">Badalona actual</label><label><input type="checkbox" data-layer="digs">Zonas excavadas</label><label><input type="checkbox" data-layer="teatro" checked>Teatro (s. II)</label><label><input type="checkbox" data-layer="casas" checked>Casas</label><label><input type="checkbox" data-layer="labels" checked>Nombres</label></div>
+<!--GLB--></details>
+<details class="pn" id="casa" open hidden><summary>Casa dels Dofins<span id="aqui" aria-live="polite"></span></summary>
+<div class="row"><button data-sala="puerta">Puerta</button><button data-sala="atrio">Atrio</button><button data-sala="tablino">Tablino</button><button data-sala="triclinio">Triclinio</button><button data-sala="oecus">Oecus</button><button data-sala="peristilo">Peristilo</button><button data-sala="patio">Patio</button></div>
+<div class="row"><button data-fase="1" aria-pressed="true">Fase 1</button><button data-fase="2" aria-pressed="false">Fase 2: vino</button></div>
+<div class="row"><button data-mode="ev">Evidencia</button><button data-mode="nat">Materiales</button></div>
+<div class="ly"><label><input type="checkbox" id="tejado" checked>Tejado</label></div>
+<p class="ayuda">Arrastra para mirar. Toca el suelo o usa WASD para andar. Toca un objeto para saber qué es.</p>
+<button class="ir" id="salir">Salir a la ciudad</button></details>
+<div class="pn" id="info" hidden aria-live="polite"></div>
+<div id="cr">Relieve: ICGC, CC BY 4.0. Calles actuales: © OpenStreetMap. Mosaicos: a partir de fotos de Enric, CC BY-SA 4.0</div></div>
+<script>/*JS*/</script></body></html>

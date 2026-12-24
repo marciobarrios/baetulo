@@ -1,0 +1,8 @@
+node_modules/
+.bundle.js
+# se generan: bun run build; botón «Descargar GLB»
+baetulo.html
+baetulo-volumenes.glb
+# Blender
+*.blend1
+casa-dofins/.luz.npz
