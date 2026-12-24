@@ -90,7 +90,9 @@ def revol(n,perfil,p,m,c,ev,seg=20,rot=None):
 # ---------- cubiertas: tegulae + imbrices modeladas una a una
 def faldon(n,poly,vigas=True,vuelo=0):
     """poly: contorno 3D [alero0, alero1, cumbre1, cumbre0]; plano. Sentido: alero0->alero1"""
-    P=[Vector(p) for p in poly]; ex=(P[1]-P[0]).normalized(); nn=ex.cross(P[3]-P[0]).normalized()
+    P=[Vector(p) for p in poly]
+    if (P[1]-P[0]).cross(P[2]-P[0]).z<0: P=[P[1],P[0],P[3],P[2]] # antihorario visto desde arriba: la página solo dibuja la cara buena
+    ex=(P[1]-P[0]).normalized(); nn=ex.cross(P[3]-P[0]).normalized()
     if nn.z<0: nn=-nn
     ey=nn.cross(ex); 
     if ey.z<0: ey=-ey
