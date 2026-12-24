@@ -3,7 +3,7 @@ Se usa desde los guiones de Blender: sys.path + from piezas import *"""
 import bpy, math, random, os
 from mathutils import Vector, Matrix
 RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-TXS=[os.path.join(RAIZ,'casa-dofins','texturas'),os.path.join(RAIZ,'termas','texturas')]
+TXS=[os.path.join(RAIZ,d,'texturas') for d in('casa-dofins','termas','casa-heura')]
 def textura(f): return next(p for p in(os.path.join(d,f) for d in TXS) if os.path.exists(p))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene
@@ -90,7 +90,9 @@ def revol(n,perfil,p,m,c,ev,seg=20,rot=None):
 # ---------- cubiertas: tegulae + imbrices modeladas una a una
 def faldon(n,poly,vigas=True,vuelo=0):
     """poly: contorno 3D [alero0, alero1, cumbre1, cumbre0]; plano. Sentido: alero0->alero1"""
-    P=[Vector(p) for p in poly]; ex=(P[1]-P[0]).normalized(); nn=ex.cross(P[3]-P[0]).normalized()
+    P=[Vector(p) for p in poly]
+    if (P[1]-P[0]).cross(P[2]-P[0]).z<0: P=[P[1],P[0],P[3],P[2]] # antihorario visto desde arriba: la página solo dibuja la cara buena
+    ex=(P[1]-P[0]).normalized(); nn=ex.cross(P[3]-P[0]).normalized()
     if nn.z<0: nn=-nn
     ey=nn.cross(ex); 
     if ey.z<0: ey=-ey

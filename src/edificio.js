@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import casaI from '../web/casa.json';
 import casaBin from '../web/casa.bin.gz';
 import casaLuz from '../web/luz.webp';
+import heuraI from '../web/heura.json';
+import heuraBin from '../web/heura.bin.gz';
+import heuraLuz from '../web/heura-luz.webp';
 import termasI from '../web/termas.json';
 import termasBin from '../web/termas.bin.gz';
 import termasLuz from '../web/termas-luz.webp';
@@ -13,6 +16,8 @@ const EVN = ['excavado', 'deducido', 'inventado'];
 export const DATOS = {
   dofins: {I: casaI, BIN: casaBin, LUZ: casaLuz, planta: casaI.planta, // en píxeles de la planta publicada
     aMundo: (px, py, z) => new THREE.Vector3((px - 348) / 22.9 - 16.1 + casaI.origen[0], z + casaI.origen[1], (py - 490) / 22.9 - 20.4 + casaI.origen[2])},
+  heura: {I: heuraI, BIN: heuraBin, LUZ: heuraLuz, planta: heuraI.planta, // en metros, como en heura.py
+    aMundo: (x, y, z) => new THREE.Vector3(x - 14.3 + heuraI.origen[0], z + heuraI.origen[1], 19.85 - y + heuraI.origen[2])},
   termas: {I: termasI, BIN: termasBin, LUZ: termasLuz, planta: termasI.planta, // en metros, como en termas.py
     aMundo: (x, y, z) => new THREE.Vector3(x - 10 + termasI.origen[0], z + termasI.origen[1], 15 - y + termasI.origen[2])},
 };

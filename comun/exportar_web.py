@@ -10,10 +10,11 @@ from mathutils import Vector
 arg=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 LADO=int(arg[0]) if arg else 3072; SPP=int(arg[1]) if len(arg)>1 else 160; TONO='tono' in arg
 AQ=os.path.dirname(bpy.data.filepath); RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); WEB=os.path.join(RAIZ,'web')
-TXS=[os.path.join(RAIZ,d,'texturas') for d in('casa-dofins','termas')]; textura=lambda f:next(p for p in(os.path.join(d,f) for d in TXS) if os.path.exists(p))
+TXS=[os.path.join(RAIZ,d,'texturas') for d in('casa-dofins','termas','casa-heura')]; textura=lambda f:next(p for p in(os.path.join(d,f) for d in TXS) if os.path.exists(p))
 # giro nulo: solo se traslada. d: edificio -> ciudad (u,v,altura); centro: origen de los vértices, para que quepan en 16 bits
 EDIFICIOS={'casa-dofins':dict(sale='casa',luz='luz',d=(-17.96,70.39,28.2),centro=(16.1,-20.4)), # centrada en su manzana; el atrio, a la altura de la calle de la entrada
-           'termas':dict(sale='termas',luz='termas-luz',exp=.19,d=(57.3,-165.5,12.0),centro=(10,15))}
+           'termas':dict(sale='termas',luz='termas-luz',exp=.19,d=(57.3,-165.5,12.0),centro=(10,15),planta=(0,20,0,30.2),bajo=-.45),
+           'casa-heura':dict(sale='heura',luz='heura-luz',exp=.21,d=(23.2,30.15,27.75),centro=(14.3,19.85),planta=(0,28.6,0,39.7),bajo=-.4)}
 NOMBRE=os.path.splitext(os.path.basename(bpy.data.filepath))[0]; ED=EDIFICIOS[NOMBRE]; CASA=NOMBRE=='casa-dofins'
 WEB=os.path.normpath(WEB); os.makedirs(WEB+'/tex',exist_ok=True)
 S=bpy.context.scene; VL=bpy.context.view_layer
@@ -38,7 +39,7 @@ if CASA:
     bloque('Cimiento',xa,xa+w,ym,yb-w,-3,-.3); bloque('Cimiento',xa,xa+w,ya+w,ym,-3,-1.1)
     bloque('Cimiento',xb-w,xb,yh,yb-w,-3,-.42); bloque('Cimiento',xb-w,xb,ya+w,yh,-3,-1.1)
     bloque('Cimiento',xa,xb,ya,ya+w,-3,-1.1)
-else: xa,xb,ya,yb=0,20,0,30.2 # las fachadas ya bajan hasta la calle
+else: xa,xb,ya,yb=ED['planta'] # las fachadas ya bajan hasta la calle
 # ---------- terreno real alrededor (solo para la luz rebotada)
 T=json.load(open(os.path.join(RAIZ,'data','terrain.json')))
 def H(u,v):
@@ -56,7 +57,7 @@ me=bpy.data.meshes.new('calle'); me.from_pydata(V,[],F); calle=bpy.data.objects.
 lin=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); srgb=lambda c:np.where(c<=.0031308,c*12.92,1.055*np.maximum(c,1e-9)**(1/2.4)-.055)
 def guarda(px,w,h,f,q):
     im=bpy.data.images.new('t',w,h); im.pixels.foreach_set(np.concatenate([px,np.ones((h,w,1))],2).astype('f').ravel()); im.file_format='WEBP'; im.save(filepath=f,quality=q); bpy.data.images.remove(im)
-LADOS={'impluvium.jpg':1450,'tablinum.jpg':1400,'atrio.jpg':1536,'hab5.jpg':1280,'hab3.jpg':1024,'sectile.jpg':1280,'umbral.jpg':1024,'roseta.jpg':1190,'delfines.jpg':1400,'teselado.jpg':840}
+LADOS={'impluvium.jpg':1450,'tablinum.jpg':1400,'atrio.jpg':1536,'hab5.jpg':1280,'hab3.jpg':1024,'sectile.jpg':1280,'umbral.jpg':1024,'roseta.jpg':1190,'delfines.jpg':1400,'teselado.jpg':840,'heura_5.jpg':1300,'heura_6.jpg':1300,'heura_hiedra.jpg':1072,'heura_rosetas.jpg':1024}
 MATS={}
 def simple(m):
     """material de cálculo: difuso puro con el mismo color"""
@@ -78,10 +79,10 @@ usados={s.material for o in objs for s in o.material_slots}
 for m in sorted(usados,key=lambda m:m.name): simple(m)
 # ---------- obstáculos para el paseo: cajas de muebles, columnas y objetos con los que se tropieza
 CAJAS=[]
-FUERA=('Rollo','Jarra','Cuenco','Lucerna','Barra','Cojín','Asa','Copa','Mata','Ábaco','Arquitrabe','Prensa, cuerda','Hortaliza','Bancal','Parterre','Sendero','Agua','Llama','Brasas','Celosía','Cercha','Taquillas, balda','Lienzo','Mango','Estrígil','Pátera','Sandalias','Halterio','Pelota','Ungüentario','Solera')
+FUERA=('Rollo','Jarra','Cuenco','Lucerna','Barra','Cojín','Asa','Copa','Mata','Ábaco','Arquitrabe','Prensa, cuerda','Hortaliza','Bancal','Parterre','Sendero','Agua','Llama','Brasas','Celosía','Cercha','Taquillas, balda','Lienzo','Mango','Estrígil','Pátera','Sandalias','Halterio','Pelota','Ungüentario','Solera','Olla','Trébede','Lar de bronce','Hiedra','Viga','Banco, pie')
 for o in objs:
     if not any(o.name in C[c].objects for c in('Mobiliario','Columnas y vigas','Jardin','Fase 1','Fase 2')) or o.name.startswith(FUERA) or '· ' in o.name or o.name in techo: continue
-    p=np.array([v.co for v in o.data.vertices]); base=(-.8 if p[:,2].min()<-.45 else 0) if CASA else (-.45 if p[:,2].min()<-.2 else 0)
+    p=np.array([v.co for v in o.data.vertices]); base=(-.8 if p[:,2].min()<-.45 else 0) if CASA else (ED['bajo'] if p[:,2].min()<-.2 else 0)
     q=p[p[:,2]<base+1.8]
     if o.name.startswith('Cortina'): q=p[p[:,2]<1.6]
     if len(q)<3: continue
@@ -92,7 +93,7 @@ CAJAS=[list(t) for t in sorted({tuple(c) for c in CAJAS})]; print(len(CAJAS),'ob
 # ---------- UV, identificador y reparto en grupos
 IDS=[]; idx={}; gr={}
 GRANDE=lambda o:not o.name.startswith(('Pavimento de opus','Cortina','Corte del muro')) and (any(o.name in C[c].objects for c in('Muros','Suelos','Pinturas')) or o.name.startswith(('Tablazón','Parterre','Sendero','Lacus','Depósito','Cimiento','Mosto','Prensa, plataforma')) or (not CASA and o.name.startswith(('Solera','Cercha','Tepidarium, tra','Caldarium, tra','Caldarium, bóv','Tepidarium, bóv','Coronación','Macizo'))))
-PATIO=('Patio (13)','Paso tras el tablino'); limpio=lambda n:n.rsplit('.',1)[0] if n[-3:].isdigit() and n[-4:-3]=='.' else n
+PATIO=('Patio (13)','Paso tras el tablino','Patio de la entrada','Hab. 2, muro norte','Fachada de las fauces'); limpio=lambda n:n.rsplit('.',1)[0] if n[-3:].isdigit() and n[-4:-3]=='.' else n
 extra=[]
 for o in list(objs):
     if o.name.startswith(PATIO):
