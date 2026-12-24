@@ -178,8 +178,12 @@ const digs=lines(P.excavaciones.map(([a,b,c,d])=>[[a,b],[c,b],[c,d],[a,d],[a,b]]
 // ---- interfaz ---------------------------------------------------------
 const $=s=>document.querySelector(s),info=$('#info'),labels=[];
 const evn=['Excavado','Deducido','Inventado'];
+// Cada fuente enlaza con su ficha en fuentes.html, y cada lugar, con su explicación.
+function citar(p,f,id,nota=''){const a=(t,h)=>{const n=document.createElement('a');n.textContent=t;n.href='fuentes.html#'+h;n.target='_blank';return n};
+  const q=f.split(', ').flatMap((k,i)=>[i?'; ':'',P.fuentes[k[0]]&&!/^\w{2}/.test(k)?a(P.fuentes[k[0]]+k.slice(1),'fuente-'+k[0]):k]);
+  p.replaceChildren(q.length>2?'Fuentes: ':'Fuente: ',...q,nota?'. '+nota:'');const m=document.createElement('p');m.className='src';m.append(a('Cómo lo sabemos','lugar-'+id));p.nextElementSibling?.className==='src'||p.after(m)}
 function show(id,e){const s=P.sitios[id];if(!s)return;info.innerHTML='';const add=(t,x,c)=>{const n=document.createElement(t);n.textContent=x;if(c)n.className=c;info.append(n);return n};
-  add('h2',s.t);const b=add('p',evn[e??s.e],'ev');b.style.setProperty('--c',EV[e??s.e]);add('p',s.x);add('p','Fuente: '+s.f.split(', ').map(k=>P.fuentes[k]??k).join('; '),'src');if(ED[id]&&!paseo.activo){const n=add('button',ED[id].entra,'ir');n.onclick=()=>entrar(id)}info.hidden=false}
+  add('h2',s.t);const b=add('p',evn[e??s.e],'ev');b.style.setProperty('--c',EV[e??s.e]);add('p',s.x);citar(add('p','','src'),s.f,id);if(ED[id]&&!paseo.activo){const n=add('button',ED[id].entra,'ir');n.onclick=()=>entrar(id)}info.hidden=false}
 const mk=(t,p,id,cls='')=>{const b=document.createElement(id?'button':'span');b.className='lb '+cls;b.textContent=t;if(id)b.onclick=()=>show(id);$('#labels').append(b);const h=(id==='foro'||!id)?6:15;labels.push({b,cls,id,p:new THREE.Vector3(p[0],H(...p)+h,-p[1])})};
 for(const k of['templo','teatro','termas','dofins','foro','puerta','heura','tiendas','muralla'])mk(P.sitios[k].t,P.sitios[k].p,k);
 mk('Hoy: Santa Maria',[5,-40],null,'now');mk('Hoy: Museu de Badalona',[72,-152],null,'now');
@@ -221,7 +225,7 @@ const FOTO={'Mosaico de los delfines':'Dibujo calcado de una foto de Enric (Wiki
   'Mosaico de la roseta':'Dibujo propio; las medidas son aproximadas.','Mosaico de los delfines del labrum':'Dibujo propio; la orientación es una deducción.',
   'Umbral de las hojas de hiedra':'Dibujo propio a partir de la descripción publicada.','Umbral de las rosetas':'Dibujo propio a partir de la descripción publicada.','Umbral del meandro':'Dibujo propio a partir de la descripción publicada.'};
 function showCasa(o){const s=P.sitios[o.id];show(o.id,o.e);info.querySelector('h2').textContent=o.nombre;info.querySelectorAll('p')[1].textContent=s.t+'. '+['Documentado en la excavación; el color y el acabado son una interpretación.','No se conserva, pero se deduce de los restos o de edificios parecidos.','Sin restos que lo confirmen: puesto para completar la escena.'][o.e];
-  info.querySelector('.src').textContent='Fuente: '+(o.e===2?'ninguna':s.f.split(', ').map(k=>P.fuentes[k]).join('; '))+(FOTO[o.nombre]?'. '+FOTO[o.nombre]:'');info.querySelector('.ir')?.remove()}
+  citar(info.querySelector('.src'),o.e===2?'ninguna':s.f,o.id,FOTO[o.nombre]);info.querySelector('.ir')?.remove()}
 const ZP=-.8,ZT=-.45,ZH=-.4;
 const ED={ // salas: dónde se está y hacia dónde se mira, en las coordenadas del modelo
   dofins:{entra:'Entrar en la Casa dels Dofins',capa:'volumen',vista:'casa',centro:new THREE.Vector3(-1,27,-49),fases:true,salas:{
@@ -257,9 +261,13 @@ let turno=new Promise(r=>setTimeout(r,60)); // de uno en uno, para no parar la p
 for(const e of Object.values(ED))turno=e.lista=turno.then(()=>cargar(e.id,EV,ren.capabilities.getMaxAnisotropy())).then(c=>{e.c=c;c.grupo.visible=false;scene.add(c.grupo);c.modo(mode);verDetalle();casas();dirty=true})
   .catch(x=>{console.error(x);const b=$(`[data-entrar=${e.id}]`);b.textContent='No se ha podido cargar: '+P.sitios[e.id].t});
 const lista=turno;
+// Enlaces desde fuentes.html: #ver-foro abre la ficha del lugar; #entrar-termas entra en el edificio.
+function irA(){const[,k,id]=location.hash.match(/^#(ver|entrar)-(\w+)$/)||[],s=P.sitios[id];if(k==='entrar'&&ED[id]){entrar(id);return}
+  if(!s)return;if(paseo.activo)salir(true);if(ED[id])go(ED[id].vista,true);else if(id==='foro')go('foro',true);else if(id==='calle')go('calle',true);else if(s.p){const[u,v]=s.p,y=H(u,v),[a,b]=[cam.position,ctl.target];a.set(u-45,y+80,-v+125);b.set(u,y+4,-v);ctl.update();dirty=true}else go('aire',true);show(id)}
+addEventListener('hashchange',irA);
 window.__app={setMode,go,cam,ren,labels,entrar,salir,lista,paseo,ED};
 function size(){const w=el.parentElement.clientWidth,h=el.parentElement.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
-if(el.parentElement.clientWidth<561)$('#ctl').open=$('#casa').open=false;new ResizeObserver(size).observe(el.parentElement);size();go('aire',true);setMode('ev');ctl.addEventListener('change',()=>dirty=true);ctl.addEventListener('start',()=>fly=null);
+if(el.parentElement.clientWidth<561)$('#ctl').open=$('#casa').open=false;new ResizeObserver(size).observe(el.parentElement);size();go('aire',true);setMode('ev');ctl.addEventListener('change',()=>dirty=true);ctl.addEventListener('start',()=>fly=null);irA();
 const q=new THREE.Vector3();
 function place(){if(paseo.activo)return;const w=el.clientWidth,h=el.clientHeight,used=[];for(const l of labels){q.copy(l.p).project(cam);const x=(q.x+1)/2*w,y=(1-q.y)/2*h,bw=l.b.textContent.length*7.2+18;
   let on=q.z<1&&x>0&&x<w&&y>0&&y<h&&(l.cls==='now'?modern.visible:!(l.id==='teatro'&&!meshes.teatro.visible));const r=[x-bw/2,y-28,x+bw/2,y];if(on&&used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))on=false;if(on)used.push(r);

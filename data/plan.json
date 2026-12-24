@@ -2,12 +2,12 @@
  "nota": "Metros. u = paralelo a la costa (positivo hacia el noreste), v = hacia la montaña. Origen: centro del recinto. e: 0 excavado, 1 deducido, 2 inventado.",
  "origen": {"crs":"EPSG:25831","E":437019.5,"N":4589313.4,"giro_grados":33.0,"error_estimado_m":5},
  "fuentes": {
-  "A":"Museu de Badalona, Carrer dels Arbres 3-22, fig. 1 y texto",
-  "B":"Tesis UAB «L'arquitectura domèstica de les ciutats romanes a Catalunya», cap. 4.2 y 6",
-  "C":"El Diari de Badalona, noticia sobre el foro",
+  "A":"P. Padrós y J. Sánchez, «La gestió dels residus urbans a la ciutat romana de Baetulo», revista Carrer dels Arbres, 3.ª época, n.º 22",
+  "B":"Ada Cortés Vicente, «L'arquitectura domèstica de les ciutats romanes de Catalunya», tesis de la UAB, 2009",
+  "C":"Eva Gómez, El Diari de Badalona, 7 de octubre de 2025",
   "D":"ICGC, modelo de elevaciones 25 cm (2022), CC BY 4.0",
   "E":"OpenStreetMap, ODbL",
-  "F":"Museu de Badalona, panel «L'interior de les termes» y audioguía de Visitmuseum","G":"Blog «La Badalona Romana», Les termes"
+  "F":"Museu de Badalona, panel «L'interior de les termes» y audioguía de Visitmuseum","G":"Carmen Segura, blog «La Badalona Romana», «Les termes», 2010"
  },
  "recinto": {"u":130.5,"v":206.5},
  "cardines": [
@@ -32,7 +32,7 @@
   "foro":{"t":"Foro","e":1,"p":[-20,-46],"x":"Situado como en el plano de la tesis: dos manzanas, unos 3.000 m². La prensa habla de casi 5.000 m² y hay otra hipótesis que lo extiende cuesta abajo. Los pórticos son inventados.","f":"B, C"},
   "templo":{"t":"Templo","e":1,"p":[2,-40],"x":"Bajo la iglesia de Santa Maria hay una esquina que se interpreta como parte del podio. Tamaño, orientación y columnas son inventados.","f":"B, C"},
   "teatro":{"t":"Teatro","e":1,"p":[-66,-87.7],"x":"44 m de diámetro según los cimientos parciales. Probablemente del siglo II, posterior a buena parte de la ciudad. Altura y escena hipotéticas.","f":"A, B"},
-  "muralla":{"t":"Muralla","e":1,"p":[-130,60],"x":"Recinto de 413 × 261 m. El trazado es una hipótesis publicada; altura, número y forma de las torres son inventados.","f":"A"},
+  "muralla":{"t":"Muralla","e":1,"p":[-130,60],"x":"Recinto de 413 × 261 m. El trazado es una hipótesis publicada; altura, número y forma de las torres son inventados.","f":"A, B"},
   "puerta":{"t":"Puerta oriental","e":0,"p":[131,-180],"x":"En los años 30 aparecieron aquí la muralla, una torre que defendía la puerta y un tramo de la Vía Augusta, casi junto al mar.","f":"A"},
   "calle":{"t":"Calle","e":1,"x":"Retícula propuesta a partir de los colectores de los cardines y de los edificios localizados. Calles de 5 m; las dos principales, de 8 y 9 m.","f":"A, B"},
   "callex":{"t":"Calle, tramo documentado","e":0,"x":"Tramo localizado en excavación. Extensión aproximada.","f":"A"},

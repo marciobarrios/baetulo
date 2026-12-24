@@ -21,7 +21,7 @@ bun install
 bun run build     # genera baetulo.html
 ```
 
-`baetulo.html` es un único archivo, sin servidor ni conexión: basta con abrirlo.
+`baetulo.html` es un único archivo, sin servidor ni conexión: basta con abrirlo. El mismo comando genera `fuentes.html`, la página que explica de dónde sale cada dato; las dos se enlazan entre sí, así que déjalas en la misma carpeta.
 
 Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las flechas para andar, `Esc` para volver a la ciudad. Las paredes, las columnas y los muebles cierran el paso.
 
@@ -30,6 +30,8 @@ Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las 
 | Ruta | Contenido |
 |---|---|
 | `data/` | Plano de la ciudad con sus fuentes (`plan.json`), relieve del ICGC y calles actuales de OpenStreetMap |
+| `src/fuentes.html` | Página de fuentes: qué está excavado, qué se deduce y qué es inventado, con las referencias. Cada lugar y cada fuente de `plan.json` ha de tener ahí su ficha (`lugar-…`, `fuente-…`); si falta alguna, `build.sh` falla |
+| `docs/fuentes/` | Imágenes de esa página |
 | `src/main.js` | La ciudad: geometría, escena e interfaz |
 | `src/edificio.js`, `src/paseo.js` | Carga de los edificios y paseo en primera persona |
 | `web/` | Los edificios preparados para la página. La genera Blender; no se edita a mano |
@@ -77,6 +79,7 @@ Es una interpretación divulgativa hecha con datos públicos. No es un trabajo a
 | Modelos de las casas y las termas, texturas propias, imágenes y `web/` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), porque incluyen los mosaicos |
 | `data/plan.json` | CC BY-SA 4.0; las fuentes están en el propio archivo |
 | `data/terrain.json` | Derivado del modelo de elevaciones del ICGC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
+| Letras de `fuentes.html` | [Alegreya y Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), de Huerta Tipográfica, SIL OFL 1.1 |
 | `data/modern.json` | © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Texturas de Poly Haven | CC0 |
 
