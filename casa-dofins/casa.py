@@ -2,6 +2,7 @@
 blender -b -P casa.py                      -> casa-dofins.blend
 Planta: ficha 34 de la tesis UAB «L'arquitectura domèstica de les ciutats romanes a Catalunya»
 (adaptada de Comas/Juan 2002). Las cotas X/Y se leen en píxeles de esa planta (22,9 px = 1 m).
+El estanque del jardín y el patio del vino siguen la tesis de Clara Forn, «Baetulo de l'origen a la fi» (UAB, 2024), pp. 259-262 y figs. 137 y 140.
 ev: 0 excavado, 1 deducido, 2 inventado."""
 import bpy, math, random, os, sys
 from mathutils import Vector
@@ -11,7 +12,7 @@ from muebles import *
 random.seed(4)
 K=22.9; X=lambda p:(p-348)/K; Y=lambda p:-(p-490)/K
 G=.60          # grosor de muro: mínimo del rango publicado (0,60-0,80 m)
-ZA=0.0; ZP=-.80; ZH=-.12   # atrio; peristilo (0,80 m más bajo, publicado); patio (supuesto)
+ZA=0.0; ZP=-.70; ZH=-.12   # atrio; peristilo (0,70 m más bajo: Forn 2024, p. 259); patio (supuesto)
 for n in('Muros','Suelos','Pinturas','Cubiertas','Columnas y vigas','Fase 1','Fase 2','Mobiliario','Jardin','Entorno'): col(n)
 def libres(lo,hi,tapas):
     """partes de [lo,hi] que no cubre ninguna tapa"""
@@ -177,7 +178,12 @@ suelo('Hab. 11',932,1081,860,1006,ZP,TIE,1)
 suelo('Peristilo, pórtico norte',353,1081,1000,1070,ZP-.005,TIE,0)
 suelo('Peristilo (14)',353,1081,1070,1419,ZP-.01,TIE,1)
 # patio: a cota intermedia, baja en rampa hacia el paso
-suelo('Patio (13)',695,1081,495,827,ZH,TIE,1); suelo('Patio (13), sur',814,932,827,935,ZH,TIE,1)
+# los depósitos de la segunda fase están medio enterrados: ahí el suelo es una pieza aparte, que solo sale en la primera
+gm=.45; tx0,tx1=X(828),X(1054); ty1=Y(495)-G/2-.70; ty0=ty1-3.58 # a 0,70 m de la fachada
+da,db,dc,dd=348+(tx0+.2)*K,348+(tx1-.2)*K,490-(ty1-.2)*K,490-(ty0+.2)*K
+for q in((695,1081,495,dc),(695,1081,dd,827),(695,da,dc,dd),(db,1081,dc,dd)): suelo('Patio (13)',*q,ZH,TIE,1)
+caja('Patio, sitio de los depósitos',tx0+.2,tx1-.2,ty0+.2,ty1-.2,ZH-.2,ZH,TIE,'Fase 1',1)
+suelo('Patio (13), sur',814,932,827,935,ZH,TIE,1)
 suelo('Paso tras el tablino',573,814,795,827,ZH-.01,TIE,1)
 obj('Rampa al peristilo',[(X(814),Y(1012),ZP),(X(932),Y(1012),ZP),(X(932),Y(935),ZH),(X(814),Y(935),ZH)],[(0,1,2,3)],TIE,'Suelos',2)
 caja('Bancal bajo hab. 11',X(932),X(1081),Y(860),Y(827),ZP-.3,ZH,TIE,'Suelos',1)
@@ -254,40 +260,46 @@ for i in range(nx+1):
     x=c0+(c1-c0)*i/nx; columna(x,d1,ZP,zc); columna(x,d0,ZP,zc)
 for j in range(1,ny): y=d0+(d1-d0)*j/ny; columna(c0,y,ZP,zc); columna(c1,y,ZP,zc)
 for a,b,c,d in((c0-.14,c1+.14,d1-.14,d1+.14),(c0-.14,c1+.14,d0-.14,d0+.14),(c0-.14,c0+.14,d0,d1),(c1-.14,c1+.14,d0,d1)): caja('Arquitrabe',a,b,c,d,zc,zc+.26,MAD,'Columnas y vigas',2)
-# lacus: 1,55 m de ancho; 7,72 m de largo conocidos
-lx=X(722); ly=(Y(1084)+Y(1120))/2; LW=1.55/2
-def lacus(a,b,ev,n):
-    for s in(1,-1): caja(n+', muro',a,b,ly+s*LW,ly+s*(LW-.28),ZP-.55,ZP+.32,PIEDRA,'Jardin',ev); caja(n+', estuco rojo',a,b,ly+s*(LW-.28),ly+s*(LW-.295),ZP-.5,ZP+.31,ROJO,'Jardin',ev)
-    caja(n+', agua',a,b,ly-LW+.29,ly+LW-.29,ZP-.5,ZP+.12,AGUA,'Jardin',ev)
-lacus(lx-3.86,lx+3.86,0,'Lacus'); lacus(lx-5.6,lx-3.86,1,'Lacus restituido'); lacus(lx+3.86,lx+5.6,1,'Lacus restituido')
-for s in(-1,1): caja('Lacus, cierre',lx+s*5.6,lx+s*5.85,ly-LW,ly+LW,ZP-.5,ZP+.32,PIEDRA,'Jardin',2)
+# lacus: 1 m de ancho por dentro y más de 19 m de largo. Conocidos: el tramo central, el cierre oeste y parte del muro norte
+ly=(Y(1084)+Y(1120))/2; LW=1.55/2; la,lb=X(524),X(970)
+muretes('Lacus, muro',[la-.28,la,X(633.6),X(810.4),lb,lb+.28],[ly-LW,ly-LW+.28,ly+LW-.28,ly+LW],[[0,1,0,1,1],[0,None,None,None,1],[0,1,0,1,1]],ZP-.55,ZP+.32,PIEDRA,'Jardin',ROJO)
+for a,b,e in((la,X(633.6),1),(X(633.6),X(810.4),0),(X(810.4),lb,1)): caja('Lacus, agua',a,b,ly-LW+.28,ly+LW-.28,ZP-.5,ZP+.12,AGUA,'Jardin',e)
 # ---------- patio
-esp=[];ef=[]
-cxs,cys=X(795),Y(569)
-for i in range(-34,35):
-    for j in range(-26,27):
-        px_,py_=i*.105,j*.105
-        if (px_/1.5)**2+(py_/2.05)**2>1+random.uniform(-.12,.12): continue
-        if (i+j)%2 : continue
-        an=math.pi/4 if (i//2+j)%2 else -math.pi/4; c_,s_=math.cos(an),math.sin(an); k=len(esp); zz=ZH+.035+random.uniform(-.006,.006)
-        for z in(ZH-.02,zz):
-            for u,v in((-.095,-.03),(.095,-.03),(.095,.03),(-.095,.03)): esp.append((cxs+px_+u*c_-v*s_,cys+py_+u*s_+v*c_,z))
-        ef+=[tuple(k+q_ for q_ in f) for f in CF]
-obj('Pavimento de opus spicatum',esp,ef,BAR,'Suelos',0)
 hx,hy=X(1052),Y(614)
 revol('Horno',[(.95,-.3),(.95,.55),(.88,.85),(.66,1.15),(.34,1.33),(.16,1.36),(.16,1.2)],(hx,hy,ZH),CAL,'Fase 1',1,28)
 caja('Boca del horno',hx-1.0,hx-.8,hy-.28,hy+.28,ZH+.35,ZH+.8,mat('Hollín',color=(.012,.01,.01),rough=1),'Fase 1',2)
 for i in range(7): anfora((X(905)+i*.36,Y(520),ZH+1.04),R(math.pi,'X')@R(random.random()*3,'Z'),'Fase 1',1)
-# fase 2: tres depósitos, prensa, filas de ánforas
-tx0,tx1,ty0,ty1=X(828),X(1054),Y(612),Y(530); gm=.45; w3=(tx1-tx0-gm)/3; hd=.75
-for i in range(4):
-    a=tx0+i*w3; caja('Depósito, muro',a,a+gm,ty0,ty1,ZH-1.0,ZH+hd-.001*i,CAL,'Fase 2',1)
-for k,yy in enumerate((ty0,ty1-gm)): 
-    caja('Depósito, muro',tx0+.002,tx1-.002,yy+.002,yy+gm-.002,ZH-1.0,ZH+hd-.01,CAL,'Fase 2',0 if k==0 else 1)
-for i in range(3):
-    a=tx0+i*w3+gm; caja('Depósito, fondo',a-.01,a+w3-gm+.01,ty0+gm-.01,ty1-gm+.01,ZH-1.0,ZH-.9,SIG,'Fase 2',0)
-    if i<2: caja('Mosto',a,a+w3-gm,ty0+gm,ty1-gm,ZH-.9,ZH+.35-.35*i,MOSTO,'Fase 2',2)
-prensa(X(905),Y(715),ZH)
+# fase 2: tres depósitos a 0,70 m de la fachada, de unos 5 m³ cada uno, y al lado el suelo donde se pisaba la uva
+w3=(tx1-tx0-gm)/3; hd,ht=.30,-.40 # borde y fondo, respecto al patio
+muretes('Depósito, muro',[v for i in range(4) for v in(tx0+i*w3,tx0+i*w3+gm)],[ty0,ty0+gm,ty1-gm,ty1],[[0]*7,[1,None]*3+[1],[1]*7],ZH-1.0,ZH+hd,CAL,'Fase 2',SIG)
+for i in range(3): # el del oeste es el más bajo
+    a=tx0+i*w3+gm; z=ZH+ht+.04*i; caja('Depósito, fondo',a-.01,a+w3-gm+.01,ty0+gm-.01,ty1-gm+.01,ZH-1.0,z,SIG,'Fase 2',0)
+    if i<2: caja('Mosto',a,a+w3-gm,ty0+gm,ty1-gm,z,ZH-.02-.14*i,MOSTO,'Fase 2',2)
+# calcatorium: opus spicatum y signinum separados por un muro que llega hasta el depósito oeste (fig. 140). El realce, los bordes y los caños son supuestos
+qx,zq,zb=X(745),ZH+.36,ZH+.62; qm=.22; qa,qb,qc,qd=Y(495)-G/2-.05,Y(566),Y(580),Y(625)
+ya,yb=Y(584)-.08,Y(545)
+muretes('Calcatorium, borde',[qx,qx+qm,tx0-qm,tx0],[qd-qm,qd,ya-.12,ya+.12,qc,qb,yb-.12,yb+.12,qa-qm,qa],[[2,2,2],[2,None,2],[2,None,None],[2,None,2],[1,1,1],[2,None,2],[2,None,None],[2,None,2],[2,2,2]],ZH-.1,zb,CAL,'Fase 2')
+for a,b in((qd,qc),(qb,qa-qm)): caja('Calcatorium, base',qx+qm,tx0-.003,a,b,ZH-.1,zq-.03,PIEDRA,'Fase 2',2)
+caja('Calcatorium, opus signinum',qx+qm,tx0-qm,qb,qa-qm,zq-.03,zq,SIG,'Fase 2',0)
+for y_ in(ya,yb): # caños por donde el mosto cae al depósito
+    caja('Calcatorium, caño',tx0-qm,tx0+gm+.12,y_-.12,y_+.12,ZH+hd+.002,zq-.005,PIEDRA,'Fase 2',2)
+    for s in(-1,1): caja('Calcatorium, caño',tx0+.001,tx0+gm+.12,y_+s*.12,y_+s*.17,ZH+hd+.002,zq+.06,PIEDRA,'Fase 2',2)
+def spicatum(x0,x1,y0,y1,z,ev):
+    V=[];F=[]; nx,ny=round((x1-x0)/.105),round((y1-y0)/.105)
+    for i in range(nx):
+        for j in range(ny):
+            if (i+j)%2: continue
+            an=math.pi/4 if (i//2+j)%2 else -math.pi/4; c_,s_=math.cos(an),math.sin(an); k=len(V); zz=z+random.uniform(-.004,.004); cx,cy=x0+.0525+i*.105,y0+.0525+j*.105
+            for h in(z-.04,zz):
+                for u,v in((-.095,-.03),(.095,-.03),(.095,.03),(-.095,.03)): V.append((min(x1,max(x0,cx+u*c_-v*s_)),min(y1,max(y0,cy+u*s_+v*c_)),h))
+            F+=[tuple(k+q_ for q_ in f) for f in CF]
+    obj('Pavimento de opus spicatum',V,F,BAR,'Fase 2',ev)
+sx0,sx1,sy=qx+qm,tx0-qm,Y(608) # se conserva junto al muro
+spicatum(sx0,X(803),sy,qc,zq,0); spicatum(X(803),sx1,sy,qc,zq,1); spicatum(sx0,sx1,qd,sy,zq,1)
+caja('Mosto',qx+qm,tx0-qm,qb,qa-qm,zq,zq+.02,MOSTO,'Fase 2',2)
+for x,y in((X(752),Y(652)),(X(778),Y(656)),(X(765),Y(674))):
+    revol('Cesto de uva',[(0,0),(.2,0),(.29,.36),(.26,.36),(.2,.3)],(x,y,ZH),mat('Esparto',color=(.42,.31,.15),rough=1,ruido=20,bump=.6),'Fase 2',2,20)
+    revol('Uva',[(.26,.33),(.2,.4),(.1,.44),(0,.45)],(x,y,ZH),mat('Uva',color=(.10,.02,.07),rough=.5,ruido=30,bump=1),'Fase 2',2,18)
 for j in range(3):
     for i in range(9): anfora((X(735)+i*.36+.18*(j%2),Y(790)+j*.33,ZH-.22),R(random.uniform(-.05,.05),'X')@R(random.random()*3,'Z'),'Fase 2',1)
 # ---------- vegetación (inventada)
@@ -348,7 +360,7 @@ S.camera=camara('1 Atrio',(X(353)+.75,Y(790),1.62),(X(573),Y(733),1.5),18,2.3)
 camara('2 Planta abierta',cc+Vector((7,-30,54)),cc+Vector((1.5,-1.2,0)),33,.1)
 camara('3 Peristilo',(X(738),Y(1330),ZP+1.75),(X(668),Y(1006),.55),24,.5)
 camara('4 Exterior',cc+Vector((30,-38,24)),cc+Vector((.5,-1,0)),33,.1)
-camara('5 Patio de vino',(X(1070),Y(822),2.7),(X(860),Y(610),.0),21)
+camara('5 Patio de vino',(X(905),Y(775),3.1),(X(835),Y(570),.0),21)
 camara('6 Mosaico',(X(400),Y(752),2.7),(X(472),Y(752),-.2),24,1.7)
 o=camara('0 Planta',(X(717),Y(957),60),(X(717),Y(957),0),35); o.rotation_euler=(0,0,0); o.data.type='ORTHO'; o.data.ortho_scale=1000/K
 S.render.engine='CYCLES'; S.cycles.samples=96; S.cycles.use_denoising=True; S.cycles.max_bounces=7; S.render.resolution_x,S.render.resolution_y=1600,1000

@@ -253,7 +253,7 @@ const FOTO={'Mosaico de los delfines':'Dibujo calcado de una foto de Enric (Wiki
   'Umbral de las hojas de hiedra':'Dibujo propio a partir de la descripción publicada.','Umbral de las rosetas':'Dibujo propio a partir de la descripción publicada.','Umbral del meandro':'Dibujo propio a partir de la descripción publicada.'};
 function showCasa(o){const s=P.sitios[o.id];show(o.id,o.e);info.querySelector('h2').textContent=o.nombre;info.querySelectorAll('p')[1].textContent=s.t+'. '+['Documentado en la excavación; el color y el acabado son una interpretación.','No se conserva, pero se deduce de los restos o de edificios parecidos.','Sin restos que lo confirmen: puesto para completar la escena.'][o.e];
   citar(info.querySelector('.src'),o.e===2?'ninguna':s.f,o.id,FOTO[o.nombre]);info.querySelector('.ir')?.remove()}
-const ZP=-.8,ZT=-.45,ZH=-.4;
+const ZP=-.7,ZT=-.45,ZH=-.4;
 const ED={ // salas: dónde se está y hacia dónde se mira, en las coordenadas del modelo
   dofins:{entra:'Entrar en la Casa dels Dofins',capa:'volumen',vista:'casa',centro:new THREE.Vector3(-1,27,-49),fases:true,salas:{
     Puerta:[[295,752,.1],[573,752,1.5]],Atrio:[[372,792,0],[573,735,1.35]],Tablino:[[684,756,0],[480,748,.9]],Triclinio:[[520,608,0],[400,520,.9]],

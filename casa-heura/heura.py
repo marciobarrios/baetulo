@@ -185,8 +185,10 @@ def banco(x0,x1,y0,y1,z,c,m=PIEDRA):
 banco(X(288)-.5,X(288)-.05,Y(780),Y(690),ZC,'Fase 1'); banco(X(288)-.5,X(288)-.05,Y(535),Y(440),ZC,'Fase 1')
 def maceta(x,y,z,c,r=.3): revol('Maceta',[(0,0),(.16,0),(.24,.34),(.27,.36),(.27,.4),(.2,.4),(0,.36)],(x,y,z),BAR,c,2,16); mata('Mata',(x,y,z+.4+r*.8),r,r,r*1.1,420,c,.06)
 for a,b in((85,110),(85,770),(200,770),(85,430)): maceta(X(a),Y(b),ZC,'Fase 1')
-# fase 2: elaboración de vino. La planta dibuja dos depósitos; el texto habla de tres
-deposito('Depósito de mosto grande',209,434,126,226,(18,19,18,17),.85,2,(0,0,0,0),'mosto',.45,SIG); deposito('Depósito de mosto pequeño',79,191,126,226,(18,0,18,17),.85,2,(1,0,0,0),'mosto',.22,SIG)
+# fase 2: elaboración de vino. La planta dibuja dos depósitos, pero en el suelo del grande queda la marca de un muro: eran tres (Forn 2024, p. 266).
+# De 2,6 x 2,5 m y escalonados hacia el oeste
+muretes('Depósitos de mosto, muro',[X(p) for p in(61,79,191,209,312.5,330.5,434,453)],[Y(p) for p in(243,226,126,108)],[[1,0,0,0,1,0,0],[1,None,0,None,1,None,0],[1,0,0,0,1,0,0]],ZC-.3,ZC+.85,CAL,'Fase 2',SIG)
+for n,a,b,h in(('oeste',79,191,.22),('central',209,312.5,.36),('este',330.5,434,.50)): losa('Depósito de mosto '+n,X(a),X(b),Y(226),Y(126),ZC-.1,ZC+.03,SIG,0,'Fase 2'); losa('Mosto',X(a),X(b),Y(226),Y(126),ZC+.03,ZC+h,MOSTO,2,'Fase 2')
 prensa(X(52)+3.0,Y(312),ZC)
 for j in range(3):
     for i in range(8): anfora((X(75)+i*.36+.18*(j%2),Y(775)+j*.33,ZC-.2),R(random.uniform(-.05,.05),'X')@R(random.random()*3,'Z'),'Fase 2',1)

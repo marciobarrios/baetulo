@@ -82,7 +82,7 @@ CAJAS=[]
 FUERA=('Rollo','Jarra','Cuenco','Lucerna','Barra','Cojín','Asa','Copa','Mata','Ábaco','Arquitrabe','Prensa, cuerda','Hortaliza','Bancal','Parterre','Sendero','Agua','Llama','Brasas','Celosía','Cercha','Taquillas, balda','Lienzo','Mango','Estrígil','Pátera','Sandalias','Halterio','Pelota','Ungüentario','Solera','Olla','Trébede','Lar de bronce','Hiedra','Viga','Banco, pie')
 for o in objs:
     if not any(o.name in C[c].objects for c in('Mobiliario','Columnas y vigas','Jardin','Fase 1','Fase 2')) or o.name.startswith(FUERA) or '· ' in o.name or o.name in techo: continue
-    p=np.array([v.co for v in o.data.vertices]); base=(-.8 if p[:,2].min()<-.45 else 0) if CASA else (ED['bajo'] if p[:,2].min()<-.2 else 0)
+    p=np.array([v.co for v in o.data.vertices]); base=(-.7 if p[:,2].min()<-.45 else 0) if CASA else (ED['bajo'] if p[:,2].min()<-.2 else 0)
     q=p[p[:,2]<base+1.8]
     if o.name.startswith('Cortina'): q=p[p[:,2]<1.6]
     if len(q)<3: continue
@@ -92,7 +92,7 @@ for o in objs:
 CAJAS=[list(t) for t in sorted({tuple(c) for c in CAJAS})]; print(len(CAJAS),'obstáculos')
 # ---------- UV, identificador y reparto en grupos
 IDS=[]; idx={}; gr={}
-GRANDE=lambda o:not o.name.startswith(('Pavimento de opus','Cortina','Corte del muro')) and (any(o.name in C[c].objects for c in('Muros','Suelos','Pinturas')) or o.name.startswith(('Tablazón','Parterre','Sendero','Lacus','Depósito','Cimiento','Mosto','Prensa, plataforma')) or (not CASA and o.name.startswith(('Solera','Cercha','Tepidarium, tra','Caldarium, tra','Caldarium, bóv','Tepidarium, bóv','Coronación','Macizo'))))
+GRANDE=lambda o:not o.name.startswith(('Pavimento de opus','Cortina','Corte del muro')) and (any(o.name in C[c].objects for c in('Muros','Suelos','Pinturas')) or o.name.startswith(('Tablazón','Parterre','Sendero','Lacus','Depósito','Cimiento','Mosto','Prensa, plataforma','Calcatorium','Patio, sitio')) or (not CASA and o.name.startswith(('Solera','Cercha','Tepidarium, tra','Caldarium, tra','Caldarium, bóv','Tepidarium, bóv','Coronación','Macizo'))))
 PATIO=('Patio (13)','Paso tras el tablino','Patio de la entrada','Hab. 2, muro norte','Fachada de las fauces'); limpio=lambda n:n.rsplit('.',1)[0] if n[-3:].isdigit() and n[-4:-3]=='.' else n
 extra=[]
 for o in list(objs):
