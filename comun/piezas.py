@@ -78,6 +78,20 @@ CF=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
 def caja(n,x0,x1,y0,y1,z0,z1,m,c,ev): 
     x0,x1=sorted((x0,x1)); y0,y1=sorted((y0,y1))
     return obj(n,[(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)],CF,m,c,ev)
+def muretes(n,xs,ys,ev,z0,z1,m,c,dentro=None):
+    """Muretes de una pila o de varias seguidas, sin caras montadas ni juntas. xs, ys: cortes de la cuadrícula.
+    ev: una fila por tramo de ys, de sur a norte, con la evidencia de cada celda; None es hueco. dentro: material de las caras que dan a un hueco"""
+    nx,ny=len(xs)-1,len(ys)-1; lleno=lambda i,j:0<=i<nx and 0<=j<ny and ev[j][i] is not None
+    for e in sorted({v for f in ev for v in f if v is not None}):
+        V=[];F=[];M=[]
+        def cara(q,k): d=len(V); V.extend(q); F.append((d,d+1,d+2,d+3)); M.append(k)
+        for j in range(ny):
+            for i in range(nx):
+                if ev[j][i]!=e: continue
+                a,b,s,t=xs[i],xs[i+1],ys[j],ys[j+1]; cara([(a,s,z1),(b,s,z1),(b,t,z1),(a,t,z1)],0)
+                for di,dj,p,q in((0,-1,(a,s),(b,s)),(1,0,(b,s),(b,t)),(0,1,(b,t),(a,t)),(-1,0,(a,t),(a,s))):
+                    if not lleno(i+di,j+dj): cara([(*p,z0),(*q,z0),(*q,z1),(*p,z1)],int(bool(dentro) and 0<=i+di<nx and 0<=j+dj<ny))
+        o=obj(n,V,F,[m,dentro] if dentro else m,c,e); o.data.polygons.foreach_set('material_index',M)
 def revol(n,perfil,p,m,c,ev,seg=20,rot=None):
     V=[];F=[];k=len(perfil)
     for i in range(seg):
