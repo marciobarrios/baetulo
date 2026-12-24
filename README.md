@@ -8,11 +8,15 @@ Reconstrucción en 3D de Baetulo, la Badalona romana: la ciudad en volúmenes, p
 
 ![Caldarium de las termas en la página](docs/web-termas.png)
 
+Con **Comparar**, una cortina separa Baetulo de la Badalona actual, vistas desde el mismo punto. También se marcan la costa romana y la playa de hoy.
+
+![Baetulo y la Badalona actual, con las dos líneas de costa](docs/web-comparar.png)
+
 Cada elemento está marcado como **excavado**, **deducido** o **inventado**. En la página se ve con el botón «Evidencia» o al tocar cualquier cosa.
 
 ## Ver la página
 
-**<https://marciobarrios.github.io/baetulo/>** (unos 18 MB). Se publica sola con cada cambio en `main`.
+**<https://marciobarrios.github.io/baetulo/>** (unos 19 MB). Se publica sola con cada cambio en `main`.
 
 Para generarla en local:
 
@@ -29,10 +33,12 @@ Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las 
 
 | Ruta | Contenido |
 |---|---|
-| `data/` | Plano de la ciudad con sus fuentes (`plan.json`), relieve del ICGC y calles actuales de OpenStreetMap |
+| `data/` | Plano de la ciudad con sus fuentes (`plan.json`), relieve, calles y costa actuales, y edificios actuales |
+| `data/preparar.py` | Descarga y prepara los datos de la Badalona actual |
 | `src/fuentes.html` | Página de fuentes: qué está excavado, qué se deduce y qué es inventado, con las referencias. Cada lugar y cada fuente de `plan.json` ha de tener ahí su ficha (`lugar-…`, `fuente-…`); si falta alguna, `build.sh` falla |
 | `docs/fuentes/` | Imágenes de esa página |
 | `src/main.js` | La ciudad: geometría, escena e interfaz |
+| `src/hoy.js` | La Badalona actual y las dos líneas de costa |
 | `src/edificio.js`, `src/paseo.js` | Carga de los edificios y paseo en primera persona |
 | `web/` | Los edificios preparados para la página. La genera Blender; no se edita a mano |
 | `casa-dofins/casa.py` | Modelo paramétrico de la casa. Genera `casa-dofins.blend` |
@@ -57,9 +63,24 @@ bun run build
 
 Para retocar solo el tono de la luz, sin recalcularla: `blender -b casa-dofins.blend -P ../comun/exportar_web.py -- 3072 160 tono`, dentro de `casa-dofins/` (o con `casa-heura.blend`, dentro de `casa-heura/`), o `blender -b termas.blend -P ../comun/exportar_web.py -- 2048 384 tono`, dentro de `termas/`.
 
+## Actualizar la Badalona actual
+
+```sh
+bun run datos     # solo necesita Python; descarga unos 14 MB
+bun run build
+```
+
+Las descargas se guardan en `data/.cache/`, fuera del repositorio: el Catastro no permite redistribuir sus datos originales, solo productos transformados. Para volver a descargarlas, borra esa carpeta. El centro del relieve, que viene del ICGC, no cambia.
+
+La costa romana se cambia a mano en `data/plan.json` (`costa`): es una lista de puntos `[u, v]` y un margen en metros.
+
 ## Coordenadas
 
-Metros. `u` va paralela a la costa, positiva hacia el noreste; `v`, hacia la montaña. El origen es el centro del recinto: EPSG:25831, E 437019,5, N 4589313,4, giro de 33° y un error estimado de 5 m. En Three.js, `x = u`, `y` es la altura y `z = -v`.
+Metros. `u` va paralela a la costa, positiva hacia el noreste; `v`, hacia la montaña. El origen es el centro del recinto que se proponía en 1994: EPSG:25831, E 437019,5, N 4589313,4, giro de 33° y un error estimado de 5 m. En Three.js, `x = u`, `y` es la altura y `z = -v`.
+
+El límite de la ciudad, las calles, la muralla, el foro y la costa siguen la tesis de Clara Forn, [«Baetulo de l'origen a la fi»](https://www.tdx.cat/handle/10803/692830) (UAB, 2024). Están medidos sobre sus planos, con un error de unos 3 m en las calles; la costa lleva un margen de ±50 m. El teatro es del siglo II, posterior al resto de lo que se ve.
+
+Entre la Via Augusta y la playa el suelo romano está rebajado respecto al actual, porque las cotas de las excavaciones quedan entre 3 y 5 m más abajo. La capa romana puede estar unos 6 m al oeste de los edificios actuales: es lo que sale al compararla con 12 parcelas del Catastro, y no se ha corregido.
 
 La casa se lee en píxeles de la planta publicada (22,9 px = 1 m). En la ciudad está centrada en su manzana, con el atrio a la altura de la calle de la entrada: es un ajuste, no una cota medida.
 
@@ -78,7 +99,8 @@ Es una interpretación divulgativa hecha con datos públicos. No es un trabajo a
 | Código (`src/`, `*.py`, `*.sh`) | [MIT](LICENSE) |
 | Modelos de las casas y las termas, texturas propias, imágenes y `web/` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), porque incluyen los mosaicos |
 | `data/plan.json` | CC BY-SA 4.0; las fuentes están en el propio archivo |
-| `data/terrain.json` | Derivado del modelo de elevaciones del ICGC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
+| `data/terrain.json` | Centro derivado del modelo de elevaciones del ICGC; alrededores, obra derivada de MDT05, CC BY 4.0, scne.es. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
+| `data/edificios.bin.gz` | Elaboración propia a partir de datos de la [Dirección General del Catastro](https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf): contornos simplificados y número de plantas |
 | Letras de `fuentes.html` | [Alegreya y Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), de Huerta Tipográfica, SIL OFL 1.1 |
 | `data/modern.json` | © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Texturas de Poly Haven | CC0 |

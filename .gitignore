@@ -9,3 +9,5 @@ baetulo-volumenes.glb
 casa-dofins/.luz.npz
 termas/.luz.npz
 casa-heura/.luz.npz
+# descargas de data/preparar.py
+data/.cache/
