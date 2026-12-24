@@ -8,6 +8,7 @@ import bpy, math, random, os, sys
 from mathutils import Vector, Matrix
 AQ=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(AQ,'..','comun')); sys.dont_write_bytecode=True
 from piezas import *
+from superficies import *
 random.seed(9)
 for n in('Muros','Suelos','Pinturas','Cubiertas','Columnas y vigas','Fase 1','Fase 2','Mobiliario','Jardin','Entorno'): col(n)
 R=lambda a,e:Matrix.Rotation(a,3,e)
@@ -28,65 +29,6 @@ HOL=mat('Hollín',color=(.012,.01,.01),rough=1); FUE=mat('Brasas',color=(1,.28,.
 for m in(FUE,LLA): m['luce']=True
 LINO=mat('Lino',color=(.74,.68,.56),rough=.95); BALA=mat('Cuero',color=(.34,.17,.08),rough=.8); MADC=mat('Suela de madera',color=(.45,.27,.13),rough=.8)
 MARV=mat('Mármol veteado',color=(.70,.66,.58),rough=.3,ruido=2)
-# ---------- superficies: solo se dibuja lo que se ve, así no quedan caras enterradas que ensucien la luz
-def arco(h,t):
-    """altura del hueco en t: dintel recto o medio punto"""
-    if not h.get('arco'): return h['z1']
-    c=(h['a']+h['b'])/2; r=(h['b']-h['a'])/2; return h['z1']-r+math.sqrt(max(0,r*r-(t-c)**2))
-def hueco(a,b,z0,z1,arco=False): return dict(a=a,b=b,z0=z0,z1=z1,arco=arco)
-def cortes(h,n=8):
-    if not h.get('arco'): return [h['a'],h['b']]
-    c=(h['a']+h['b'])/2; r=(h['b']-h['a'])/2; return [c-r*math.cos(math.pi*i/n) for i in range(n+1)]
-def recorta(q,t0,t1,a0,a1,g):
-    """parte del polígono q por encima (g=1) o por debajo (g=-1) de la recta que va de (t0,a0) a (t1,a1)"""
-    d=[g*(z-(a0+(a1-a0)*(t-t0)/(t1-t0))) for t,z in q]; r=[]
-    for i in range(len(q)):
-        j=(i+1)%len(q)
-        if d[i]>=-1e-7: r.append(q[i])
-        if (d[i]>1e-7 and d[j]<-1e-7) or (d[i]<-1e-7 and d[j]>1e-7): k=d[i]/(d[i]-d[j]); r.append((q[i][0]+(q[j][0]-q[i][0])*k,q[i][1]+(q[j][1]-q[i][1])*k))
-    return r
-def pared(n,eje,f,a,b,cara,lo,hi,m,ev,huecos=(),franjas=(),extra=(),uv=None,c='Muros'):
-    """Cara de un muro. eje 'x': plano y=f, t=x; 'y': plano x=f, t=y. cara: +1/-1, sentido de la normal.
-    hi: altura o función de t. ev: valor, o [(hasta qué altura, valor)...]. Rejilla de vértices compartidos: sin rendijas."""
-    top=hi if callable(hi) else (lambda t:hi)
-    evs=ev if isinstance(ev,list) else [(99,ev)]
-    ts=sorted({round(t,5) for t in [a,b,*[t for t in extra if a<t<b],*[t for h in huecos for t in cortes(h) if a<t<b]]})
-    zm=max(top(t) for t in ts); zs=sorted({round(z,5) for z in [lo,zm,*franjas,*[z for z,_ in evs],*[z for h in huecos for z in(h['z0'],h['z1'],*([h['z1']-(h['b']-h['a'])/2] if h.get('arco') else []))]] if lo<=z<=zm})
-    grupos={}
-    for t0,t1 in zip(ts,ts[1:]):
-        mt=(t0+t1)/2; h=next((h for h in huecos if h['a']<mt<h['b']),None)
-        for z0,z1 in zip(zs,zs[1:]):
-            mz=(z0+z1)/2; q=recorta([(t0,z0),(t1,z0),(t1,z1),(t0,z1)],t0,t1,top(t0),top(t1),-1)
-            for h in(h for h in huecos if h['a']<mt<h['b'] and h['z0']<mz<h['z1']): q=recorta(q,t0,t1,arco(h,t0),arco(h,t1),1)
-            q=[p for i,p in enumerate(q) if abs(p[0]-q[i-1][0])+abs(p[1]-q[i-1][1])>1e-4]
-            if len(q)<3 or abs(sum(q[i-1][0]*q[i][1]-q[i][0]*q[i-1][1] for i in range(len(q))))<1e-5: continue
-            grupos.setdefault(next(v for z,v in evs if mz<z),[]).append(q)
-    s=cara*(1 if eje=='y' else -1)
-    for v_,qs in grupos.items():
-        V=[];F=[];U=[];nv={}
-        for q in qs:
-            if s<0: q=q[::-1]
-            for t,z in q:
-                k=(round(t,5),round(z,5))
-                if k not in nv: nv[k]=len(V); V.append((t,f,z) if eje=='x' else (f,t,z))
-            F.append([nv[(round(t,5),round(z,5))] for t,z in q]); U+=[(t/2.4,min(.995,(z-lo)/5)) for t,z in q]
-        obj(n,V,F,m,c,v_,U if uv is not False else None)
-def cara4(n,q,m,ev,c='Muros'): return obj(n,q,[tuple(range(len(q)))],m,c,ev)
-def paso(n,eje,f0,f1,h,m,ev,suelo=None,fondo=None,c='Muros'):
-    """Canto de un hueco entre los planos f0<f1. suelo: material del umbral; fondo: (plano, material) si es un nicho"""
-    P=lambda t,f,z:(t,f,z) if eje=='x' else (f,t,z); g=1 if eje=='x' else -1
-    a,b,z0=h['a'],h['b'],h['z0']; q=lambda *p:cara4(n,list(p)[::g],m,ev,c)
-    ts=cortes(h); sp=arco(h,a)
-    if sp-z0>1e-3: q(P(a,f0,z0),P(a,f1,z0),P(a,f1,sp),P(a,f0,sp)); q(P(b,f1,z0),P(b,f0,z0),P(b,f0,sp),P(b,f1,sp))
-    V=[];F=[]
-    for t in ts: V+=[P(t,f0,arco(h,t)),P(t,f1,arco(h,t))]
-    for i in range(len(ts)-1): F.append((2*i,2*i+1,2*i+3,2*i+2)[::g])
-    obj(n,V,F,m,c,ev,smooth=True)
-    if suelo is not None: cara4(n+', umbral',[P(a,f0,z0),P(b,f0,z0),P(b,f1,z0),P(a,f1,z0)][::g],suelo,ev,c)
-    if fondo:
-        f,mf,s=fondo; V=[P(a,f,z0),P(b,f,z0)]+[P(t,f,arco(h,t)) for t in reversed(ts)]; obj(n,V,[tuple(range(len(V)))[::g*s]],mf,c,ev)
-def suelo(n,x0,x1,y0,y1,z,m,ev,uv=None): return obj(n,[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)],[(0,1,2,3)],m,'Suelos',ev,uv and [(0,0),(1,0),(1,1),(0,1)])
-def losa(n,x0,x1,y0,y1,z0,z1,m,ev,c='Suelos'): return caja(n,x0,x1,y0,y1,z0,z1,m,c,ev)
 def boveda(n,x0,x1,yc,r,zs,m,ev,seg=28):
     """cañón de eje x, visto desde dentro; UV en metros"""
     V=[];F=[];U=[];nx=max(1,round((x1-x0)/1.5))
@@ -135,25 +77,11 @@ paso('Ventana del frigidarium','y',X1-H_,FX0,vFo,CAL,2,suelo=CAL)
 for h in vFs: paso('Ventana del frigidarium','x',Y1-H_,FY0,h,CAL,2,suelo=CAL)
 # repisa de los nichos: moldura que sobresale, como en las fotos
 losa('Repisa de los nichos',CX0,CX1,CY1-.09,CY1,1.03,1.15,CAL,0,'Muros'); losa('Repisa de los nichos',TX0,TX0+.09,TY0,TY1,1.03,1.15,CAL,0,'Muros')
-def reja(eje,f,h):
-    c=lambda a,b,z0,z1,g=.02:caja('Celosía',*((a,b,f-g,f+g) if eje=='x' else (f-g,f+g,a,b)),z0,z1,MAD,'Columnas y vigas',2)
-    n=max(2,round((h['b']-h['a'])/.35))
-    for i in range(1,n): t=h['a']+(h['b']-h['a'])*i/n; c(t-.02,t+.02,h['z0'],arco(h,t))
-    z=(h['z0']+h['z1'])/2; r=(h['b']-h['a'])/2; w=0 if not h['arco'] or z<h['z1']-r else r-math.sqrt(max(0,r*r-(z-h['z1']+r)**2)); c(h['a']+w,h['b']-w,z-.02,z+.02)
 reja('y',X1,vC); reja('y',X3,vCe); reja('y',X1,vT); reja('y',X1,vFo)
 for h in vFs: reja('x',Y1,h)
 # ---------- suelos
 # caldarium: campo blanco con los dos mosaicos; huecos exactos para no montar unos planos en otros
 rx,ry,rl=12.45,27.0,.8; dx0,dx1,dy0,dy1=8.75,10.75,CY0,CY0+1.8
-def campo(n,x0,x1,y0,y1,z,m,ev,fuera):
-    xs=sorted({x0,x1,*[v for q in fuera for v in q[:2]]}); ys=sorted({y0,y1,*[v for q in fuera for v in q[2:]]})
-    V=[];F=[]
-    for b in ys: V+=[(a,b,z) for a in xs]
-    for j in range(len(ys)-1):
-        for i in range(len(xs)-1):
-            cx,cy=(xs[i]+xs[i+1])/2,(ys[j]+ys[j+1])/2
-            if not any(q[0]<cx<q[1] and q[2]<cy<q[3] for q in fuera): k=j*len(xs)+i; F.append((k,k+1,k+1+len(xs),k+len(xs)))
-    obj(n,V,F,m,'Suelos',ev)
 fr=(15.75,15.95)
 campo('Caldarium, pavimento de teselas',CX0,BX0-.4,CY0,CY1,0,TES,0,[(rx-rl,rx+rl,ry-rl,ry+rl),(dx0,dx1,dy0,dy1),(fr[0]-.22,fr[1]-.22,CY0+.35,CY1-.35)])
 suelo('Mosaico de la roseta',rx-rl,rx+rl,ry-rl,ry+rl,0,ROS,0,True)
@@ -163,12 +91,6 @@ suelo('Tepidarium, opus signinum',TX0,TX1,TY0,TY1,0,SIG,0)
 PX1,PY0=12.3,13.9; bo=.3; zf=-.8 # piscina fría: ángulo noroeste
 campo('Frigidarium, opus signinum',FX0,FX1,FY0,FY1,0,SIG,0,[(FX0,PX1+bo,PY0-bo,FY1)])
 # ---------- piscina de agua fría
-def foso(n,x0,x1,y0,y1,zt,zb,m,ev,lados='NSEO'):
-    if 'S' in lados: cara4(n,[(x0,y0,zb),(x0,y0,zt),(x1,y0,zt),(x1,y0,zb)],m,ev)
-    if 'N' in lados: cara4(n,[(x1,y1,zb),(x1,y1,zt),(x0,y1,zt),(x0,y1,zb)],m,ev)
-    if 'O' in lados: cara4(n,[(x0,y1,zb),(x0,y1,zt),(x0,y0,zt),(x0,y0,zb)],m,ev)
-    if 'E' in lados: cara4(n,[(x1,y0,zb),(x1,y0,zt),(x1,y1,zt),(x1,y1,zb)],m,ev)
-    cara4(n+', fondo',[(x0,y0,zb),(x1,y0,zb),(x1,y1,zb),(x0,y1,zb)],m,ev,'Suelos')
 zb_=.2 # brocal
 foso('Piscina fría',FX0,PX1,PY0,FY1,zb_,zf,HID,0,'SE')
 cara4('Piscina fría',[(PX1,FY1,zf),(PX1,FY1,0),(FX0,FY1,0),(FX0,FY1,zf)],HID,0); cara4('Piscina fría',[(FX0,FY1,zf),(FX0,FY1,0),(FX0,PY0,0),(FX0,PY0,zf)],HID,0)
@@ -178,9 +100,6 @@ def brocal(n,L,z,m,ev):
     cara4(n,[(x0,y0,0),(x2,y0,0),(x2,y0,z),(x0,y0,z)],m,ev); cara4(n,[(x2,y0,0),(x2,y2,0),(x2,y2,z),(x2,y0,z)],m,ev)
 brocal('Piscina fría, brocal',(FX0,PX1,PX1+bo,PY0-bo,PY0,FY1),zb_,HID,0)
 losa('Piscina fría, peldaño',PX1-.7,PX1-.35,PY0,PY0+1.3,zf,-.5,HID,1); losa('Piscina fría, peldaño',PX1-.35,PX1,PY0,PY0+1.3,zf,-.15,HID,1)
-def agua(n,x0,x1,y0,y1,z,m):
-    """en cuadros de medio metro: la página guarda su luz en los vértices"""
-    a,b=round((x1-x0)/.5),round((y1-y0)/.5); obj(n,[(x0+(x1-x0)*i/a,y0+(y1-y0)*j/b,z) for j in range(b+1) for i in range(a+1)],[(k:=j*(a+1)+i,k+1,k+a+2,k+a+1) for j in range(b) for i in range(a)],m,'Jardin',1,smooth=True)
 agua('Agua de la piscina fría',FX0,PX1,PY0,FY1,-.02,AG1)
 # ---------- piscina caliente (alveus): murete con escalón, banco interior y fondo sobre el hipocausto
 losa('Alveus, escalón',BX0-.4,BX0,CY0,CY1,0,.24,HID,0); losa('Alveus, murete',BX0,BX1,CY0,CY1,0,.5,HID,0)
@@ -193,7 +112,6 @@ revol('Labrum',[(0,0),(.26,0),(.26,.07),(.18,.11),(.13,.2),(.12,.6),(.16,.72),(.
 revol('Agua del labrum',[(0,0),(.53,0)],(lx,ly,.985),AG1,'Jardin',1,28); revol('Labrum, surtidor',[(.03,.85),(.035,1.2),(.055,1.24),(.03,1.28),(0,1.29)],(lx,ly,0),BRO,'Mobiliario',2,12)
 # ---------- exterior de las salas de baño
 ZW=4.15 # coronación de los muros
-def fuera(n,eje,f,a,b,cara,lo,hi,ev=1,huecos=(),extra=()): pared(n,eje,f,a,b,cara,lo,hi,CAL,ev,huecos,(),extra,uv=False)
 yT,yC=(TY0+TY1)/2,(CY0+CY1)/2; RT,RC=(TY1-TY0)/2+.42,(CY1-CY0)/2+.42
 wT=trasdos('Tepidarium, trasdós',X1-H_,X2+H_,yT,RT,VT,ZW,EXT); wC=trasdos('Caldarium, trasdós',X1-H_,X3+H_,yC,RC,VC,ZW,EXT)
 lomo=lambda t:max(ZW,VT+math.sqrt(max(0,RT*RT-(t-yT)**2)) if abs(t-yT)<wT else ZW,VC+math.sqrt(max(0,RC*RC-(t-yC)**2)) if abs(t-yC)<wC else ZW)

@@ -3,7 +3,7 @@ Se usa desde los guiones de Blender: sys.path + from piezas import *"""
 import bpy, math, random, os
 from mathutils import Vector, Matrix
 RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-TXS=[os.path.join(RAIZ,'casa-dofins','texturas'),os.path.join(RAIZ,'termas','texturas')]
+TXS=[os.path.join(RAIZ,d,'texturas') for d in('casa-dofins','termas','casa-heura')]
 def textura(f): return next(p for p in(os.path.join(d,f) for d in TXS) if os.path.exists(p))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene

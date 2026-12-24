@@ -26,7 +26,7 @@
   [97.5,-176,120,-157.5],[129.6,-178,162,-150],[120,-138.5,135,-129],[-121,-180,-100,-161],[-76,-177,-53,-163],[-59,-218,-50,-203],[22,-213,47,-191.5]],
  "sitios": {
   "dofins":{"t":"Casa dels Dofins","e":0,"p":[0,56],"x":"Planta parcial excavada, con un atrio de 10,45 × 9 m, mosaicos y, en una segunda fase, elaboración de vino. La altura y el tejado son hipotéticos.","f":"B"},
-  "heura":{"t":"Casa de l'Heura","e":0,"p":[38,56],"x":"Vecina de la Casa dels Dofins, al otro lado del cardo maximus. Planta parcial excavada; alzado hipotético.","f":"B"},
+  "heura":{"t":"Casa de l'Heura","e":0,"p":[37.5,50],"x":"Vecina de la Casa dels Dofins, al otro lado del cardo maximus. Se construyó hacia el cambio de era y en el siglo I se añadió un sector para hacer vino. Se han excavado parte del atrio de cuatro columnas, las salas con mosaicos y el triclinio; el este de la casa y el peristilo son supuestos.","f":"B"},
   "termas":{"t":"Termas","e":0,"p":[67,-150],"x":"Baños públicos del siglo I a. C., conservados bajo el museo actual. Se han excavado las tres salas de baño, el vestuario y las piscinas; la palestra, las alturas y las bóvedas son deducciones o hipótesis. Medidas con un error de ±1 m.","f":"A, F, G"},
   "tiendas":{"t":"Casas y tiendas del decumanus","e":0,"p":[37,-135],"x":"Zona excavada bajo la plaza de Font i Cussó, hoy parte del museo. Aquí solo se representa la manzana, no cada tabique.","f":"A"},
   "foro":{"t":"Foro","e":1,"p":[-20,-46],"x":"Situado como en el plano de la tesis: dos manzanas, unos 3.000 m². La prensa habla de casi 5.000 m² y hay otra hipótesis que lo extiende cuesta abajo. Los pórticos son inventados.","f":"B, C"},

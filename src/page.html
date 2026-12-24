@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baetulo en 3D: la Badalona romana</title>
-<meta name="description" content="Reconstrucción en 3D de Baetulo, la Badalona romana. Entra a pie en la Casa dels Dofins y en las termas y mira qué está excavado, qué se deduce y qué es inventado.">
-<meta property="og:title" content="Baetulo en 3D: la Badalona romana"><meta property="og:description" content="La ciudad en volúmenes, con la Casa dels Dofins y las termas para recorrerlas a pie."><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:url" content="https://marciobarrios.github.io/baetulo/"><meta property="og:image" content="https://marciobarrios.github.io/baetulo/web-atrio.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Reconstrucción en 3D de Baetulo, la Badalona romana. Entra a pie en la Casa dels Dofins, la Casa de l'Heura y las termas y mira qué está excavado, qué se deduce y qué es inventado.">
+<meta property="og:title" content="Baetulo en 3D: la Badalona romana"><meta property="og:description" content="La ciudad en volúmenes, con la Casa dels Dofins, la Casa de l'Heura y las termas para recorrerlas a pie."><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:url" content="https://marciobarrios.github.io/baetulo/"><meta property="og:image" content="https://marciobarrios.github.io/baetulo/web-atrio.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b5583a' d='M2 13 16 4l14 9z'/%3E%3Cpath fill='%232b2a26' d='M5 15h4v11H5zm9 0h4v11h-4zm9 0h4v11h-4zM3 27h26v2H3z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -35,7 +35,7 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 <details class="pn" id="ctl" open><summary>Baetulo en volúmenes</summary>
 <div class="row"><button data-mode="ev">Evidencia</button><button data-mode="nat">Materiales</button></div>
 <ul id="legend"><li><i style="background:#d9982b"></i>Excavado (alzado hipotético)</li><li><i style="background:#3f8f95"></i>Deducido</li><li><i style="background:#b9b4ab"></i>Inventado</li></ul>
-<div class="row"><button data-view="aire">Aire</button><button data-view="mar">Mar</button><button data-view="foro">Foro</button><button data-view="calle">Calle</button><button data-view="casa">Casa</button><button data-view="termas">Termas</button></div>
+<div class="row"><button data-view="aire">Aire</button><button data-view="mar">Mar</button><button data-view="foro">Foro</button><button data-view="calle">Calle</button><button data-view="casa">Dofins</button><button data-view="heura">Heura</button><button data-view="termas">Termas</button></div>
 <div class="ly"><label><input type="checkbox" data-layer="moderno">Badalona actual</label><label><input type="checkbox" data-layer="digs">Zonas excavadas</label><label><input type="checkbox" data-layer="teatro" checked>Teatro (s. II)</label><label><input type="checkbox" data-layer="casas" checked>Casas</label><label><input type="checkbox" data-layer="labels" checked>Nombres</label></div>
 <!--GLB-->
 <button class="enl creditos">Fuentes y licencias</button></details>
@@ -47,14 +47,15 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 <p class="ayuda">Arrastra para mirar. Toca el suelo o usa WASD para andar. Toca un objeto para saber qué es.</p>
 <button class="ir" id="salir">Salir a la ciudad</button> <button class="enl creditos">Fuentes y licencias</button></details>
 <div class="pn" id="info" hidden aria-live="polite"></div>
-<div id="entrar"><button class="ir" data-entrar="dofins">Entrar en la Casa dels Dofins</button><button class="ir" data-entrar="termas">Entrar en las termas</button></div>
-<div id="cr">Relieve: ICGC, CC BY 4.0. Calles actuales: © OpenStreetMap. Mosaicos de la casa: a partir de fotos de Enric, CC BY-SA 4.0</div></div>
+<div id="entrar"><button class="ir" data-entrar="dofins">Entrar en la Casa dels Dofins</button><button class="ir" data-entrar="heura">Entrar en la Casa de l'Heura</button><button class="ir" data-entrar="termas">Entrar en las termas</button></div>
+<div id="cr">Relieve: ICGC, CC BY 4.0. Calles actuales: © OpenStreetMap. Mosaicos de los Dofins: a partir de fotos de Enric, CC BY-SA 4.0</div></div>
 <dialog id="creditos" aria-labelledby="cr-t"><h2 id="cr-t">Fuentes y licencias</h2>
 <p>Es una interpretación divulgativa, no un trabajo arqueológico ni del Museu de Badalona. El botón «Evidencia» muestra qué está excavado, qué se deduce y qué es inventado.</p>
 <ul><li><b>Ciudad:</b> plano y textos del Museu de Badalona («Carrer dels Arbres 3-22»), tesis de la UAB «L'arquitectura domèstica de les ciutats romanes a Catalunya» y El Diari de Badalona.</li>
 <li><b>Casa dels Dofins:</b> ficha 34 de la misma tesis, con plantas adaptadas de Comas/Juan 2002.</li>
+<li><b>Casa de l'Heura:</b> ficha 35 de la misma tesis, con las plantas de las dos fases. El este de la casa y el peristilo no se han excavado: su reparto es supuesto. Los mosaicos son dibujos propios a partir de la descripción.</li>
 <li><b>Termas:</b> panel «L'interior de les termes» y plano de la ciudad del Museu de Badalona, <a href="https://visitmuseum.gencat.cat/">audioguía de Visitmuseum</a> y el blog <a href="https://labadalonaromanabaetulo.blogspot.com/">La Badalona Romana</a>. No hemos encontrado una planta con medidas: el error es de más o menos 1 m. Los mosaicos son dibujos propios que imitan los originales, conservados en el museo.</li>
-<li><b>Mosaicos de la casa:</b> redibujados a partir de las fotos de <a href="https://commons.wikimedia.org/wiki/User:Enric">Enric</a> en Wikimedia Commons, del <a href="https://commons.wikimedia.org/wiki/File:14_Museu_de_Badalona,_Casa_dels_Dofins_(Baetulo),_mosaic_de_l%27impluvium.jpg">impluvium</a> y del <a href="https://commons.wikimedia.org/wiki/File:15_Museu_de_Badalona,_Casa_dels_Dofins_(Baetulo),_mosaic_del_tablinum.jpg">tablinum</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Cambios: calco, simplificación y color.</li>
+<li><b>Mosaicos de la Casa dels Dofins:</b> redibujados a partir de las fotos de <a href="https://commons.wikimedia.org/wiki/User:Enric">Enric</a> en Wikimedia Commons, del <a href="https://commons.wikimedia.org/wiki/File:14_Museu_de_Badalona,_Casa_dels_Dofins_(Baetulo),_mosaic_de_l%27impluvium.jpg">impluvium</a> y del <a href="https://commons.wikimedia.org/wiki/File:15_Museu_de_Badalona,_Casa_dels_Dofins_(Baetulo),_mosaic_del_tablinum.jpg">tablinum</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Cambios: calco, simplificación y color.</li>
 <li><b>Relieve:</b> <a href="https://www.icgc.cat/">Institut Cartogràfic i Geològic de Catalunya</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Cambios: simplificado a una malla de 8 m.</li>
 <li><b>Calles actuales:</b> © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>, ODbL.</li>
 <li><b>Texturas:</b> <a href="https://polyhaven.com/">Poly Haven</a>, CC0. <b>Motor 3D:</b> <a href="https://threejs.org/">three.js</a>, MIT.</li></ul>

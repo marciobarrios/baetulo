@@ -1,8 +1,10 @@
 # Baetulo
 
-Reconstrucción en 3D de Baetulo, la Badalona romana: la ciudad en volúmenes, para verla en el navegador, y dos edificios en detalle en los que se puede entrar a pie: la Casa dels Dofins y las termas.
+Reconstrucción en 3D de Baetulo, la Badalona romana: la ciudad en volúmenes, para verla en el navegador, y tres edificios en detalle en los que se puede entrar a pie: la Casa dels Dofins, la Casa de l'Heura y las termas.
 
 ![Atrio de la Casa dels Dofins en la página](docs/web-atrio.png)
+
+![Atrio de la Casa de l'Heura en la página](docs/web-heura.png)
 
 ![Caldarium de las termas en la página](docs/web-termas.png)
 
@@ -10,7 +12,7 @@ Cada elemento está marcado como **excavado**, **deducido** o **inventado**. En 
 
 ## Ver la página
 
-**<https://marciobarrios.github.io/baetulo/>** (unos 12 MB). Se publica sola con cada cambio en `main`.
+**<https://marciobarrios.github.io/baetulo/>** (unos 18 MB). Se publica sola con cada cambio en `main`.
 
 Para generarla en local:
 
@@ -33,28 +35,33 @@ Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las 
 | `web/` | Los edificios preparados para la página. La genera Blender; no se edita a mano |
 | `casa-dofins/casa.py` | Modelo paramétrico de la casa. Genera `casa-dofins.blend` |
 | `casa-dofins/pavimentos.py` | Dibuja los mosaicos y las paredes pintadas |
+| `casa-heura/heura.py`, `casa-heura/mosaicos.py` | Lo mismo para la Casa de l'Heura |
 | `termas/termas.py`, `termas/mosaicos.py` | Lo mismo para las termas |
-| `comun/piezas.py`, `comun/dibujo.py` | Materiales, tejados, molduras y teselas que comparten los dos edificios |
+| `comun/piezas.py`, `comun/dibujo.py` | Materiales, tejados y teselas que comparten los edificios |
+| `comun/superficies.py`, `comun/muebles.py` | Paredes con huecos, piscinas, columnas, muebles, ánforas y plantas |
 | `comun/exportar_web.py` | Funde la geometría, calcula la luz con Cycles y escribe `web/` |
-| `casa-dofins/renders.sh`, `termas/renders.sh` | Vuelven a hacer las imágenes de `renders/` |
+| `casa-dofins/renders.sh`, `casa-heura/renders.sh`, `termas/renders.sh` | Vuelven a hacer las imágenes de `renders/` |
 
 ## Cambiar los edificios
 
-Hace falta Blender 5.2. Los cambios se hacen en `casa.py` y `termas.py`: los `.blend` se sobrescriben cada vez.
+Hace falta Blender 5.2. Los cambios se hacen en `casa.py`, `heura.py` y `termas.py`: los `.blend` se sobrescriben cada vez.
 
 ```sh
 bun run casa      # modelo + luz, unos minutos de CPU
+bun run heura     # igual, para la Casa de l'Heura
 bun run termas    # igual, para las termas
 bun run build
 ```
 
-Para retocar solo el tono de la luz, sin recalcularla: `blender -b casa-dofins.blend -P ../comun/exportar_web.py -- 3072 160 tono`, dentro de `casa-dofins/`, o `blender -b termas.blend -P ../comun/exportar_web.py -- 2048 384 tono`, dentro de `termas/`.
+Para retocar solo el tono de la luz, sin recalcularla: `blender -b casa-dofins.blend -P ../comun/exportar_web.py -- 3072 160 tono`, dentro de `casa-dofins/` (o con `casa-heura.blend`, dentro de `casa-heura/`), o `blender -b termas.blend -P ../comun/exportar_web.py -- 2048 384 tono`, dentro de `termas/`.
 
 ## Coordenadas
 
 Metros. `u` va paralela a la costa, positiva hacia el noreste; `v`, hacia la montaña. El origen es el centro del recinto: EPSG:25831, E 437019,5, N 4589313,4, giro de 33° y un error estimado de 5 m. En Three.js, `x = u`, `y` es la altura y `z = -v`.
 
 La casa se lee en píxeles de la planta publicada (22,9 px = 1 m). En la ciudad está centrada en su manzana, con el atrio a la altura de la calle de la entrada: es un ajuste, no una cota medida.
+
+La Casa de l'Heura se lee en metros desde su esquina sur, a partir de la planta publicada (40,3 px = 1 m, unos 10 cm de error). La altura del atrio respecto a la calle también es un ajuste.
 
 Las termas se leen en metros desde el cardo de la entrada, con el suelo de las salas de baño a 0. No hemos encontrado una planta con medidas: el reparto de las salas sale del panel del museo y las dimensiones, del plano de la ciudad, con un error de ±1 m.
 
@@ -67,10 +74,10 @@ Es una interpretación divulgativa hecha con datos públicos. No es un trabajo a
 | Qué | Licencia |
 |---|---|
 | Código (`src/`, `*.py`, `*.sh`) | [MIT](LICENSE) |
-| Modelos de la casa y las termas, texturas propias, imágenes y `web/` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), porque incluyen los mosaicos |
+| Modelos de las casas y las termas, texturas propias, imágenes y `web/` | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), porque incluyen los mosaicos |
 | `data/plan.json` | CC BY-SA 4.0; las fuentes están en el propio archivo |
 | `data/terrain.json` | Derivado del modelo de elevaciones del ICGC, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
 | `data/modern.json` | © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Texturas de Poly Haven | CC0 |
 
-Los mosaicos de la casa derivan de fotos de Enric en Wikimedia Commons (CC BY-SA 4.0). Los enlaces, los cambios y el resto de fuentes de la casa están en [casa-dofins/CREDITOS.md](casa-dofins/CREDITOS.md); los de las termas, en [termas/CREDITOS.md](termas/CREDITOS.md). Al reutilizar el modelo o las imágenes, cita este proyecto y a Enric.
+Los mosaicos de la Casa dels Dofins derivan de fotos de Enric en Wikimedia Commons (CC BY-SA 4.0). Los enlaces, los cambios y el resto de sus fuentes están en [casa-dofins/CREDITOS.md](casa-dofins/CREDITOS.md); los de la Casa de l'Heura, en [casa-heura/CREDITOS.md](casa-heura/CREDITOS.md), y los de las termas, en [termas/CREDITOS.md](termas/CREDITOS.md). Al reutilizar el modelo o las imágenes, cita este proyecto y a Enric.
