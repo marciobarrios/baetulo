@@ -10,5 +10,5 @@
     "termas": "cd termas && HOME=/tmp blender -b -P termas.py && blender -b termas.blend --python-exit-code 3 -P ../comun/exportar_web.py -- 2048 384"
   },
   "dependencies": { "three": "0.188.0" },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "devDependencies": { "@fontsource/alegreya": "5.3.1", "@fontsource/alegreya-sans": "5.3.1", "esbuild": "0.28.2" }
 }

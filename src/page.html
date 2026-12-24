@@ -17,7 +17,7 @@ html,body{margin:0}/*SIZE*/
 .row{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .row button,#glb{font:inherit;font-size:13px;padding:6px 9px;border:1px solid #c9c1b0;border-radius:5px;background:#fff;color:inherit;cursor:pointer}
 .row button:hover,#glb:hover{border-color:#6b6250}.row button[aria-pressed=true]{background:#2b2a26;color:#fff;border-color:#2b2a26}
-button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
 label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{margin-top:10px}
 #legend{margin:10px 0 0;padding:0;list-style:none;font-size:13px}#legend li{display:flex;gap:8px;align-items:center;padding:2px 0}#legend i{width:14px;height:14px;border-radius:3px;flex:none}
 #glb{margin-top:10px;width:100%}
@@ -27,7 +27,7 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 .row button,#glb,.ir{font:inherit;font-size:13px}.ir{margin-top:10px;padding:7px 11px;border:0;border-radius:5px;background:#2b2a26;color:#fff;cursor:pointer}.ir:hover{background:#5a4218}.ir:disabled{opacity:.6;cursor:progress}
 #entrar{position:absolute;left:12px;right:12px;bottom:36px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none}#entrar .ir{pointer-events:auto;margin:0;padding:12px 18px;font-size:15px;font-weight:600;white-space:nowrap;border-radius:8px;box-shadow:0 1px 2px #0003,0 6px 20px #0004}.dentro #entrar,.dentro #labels,.dentro #ctl,.dentro #cr{display:none}
 #casa{left:12px;top:12px;width:232px}#casa summary{font-weight:700;font-size:16px;cursor:pointer}#casa p{margin:4px 0 0;font-size:13px;color:#625c50}#aqui{display:block;font-weight:500;font-size:13px;margin-top:2px}
-.enl{font:inherit;font-size:13px;margin-top:10px;padding:4px 0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}#salir+.enl{display:block}
+.enl{font:inherit;font-size:13px;margin-top:10px;padding:4px 0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}a.enl{display:block;width:fit-content}#info .src a{color:inherit;text-underline-offset:2px}#info .src a:hover{color:#2b2a26}#creditos a.ir{display:inline-block;margin:0;color:#fff;text-decoration:none}
 #creditos{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;border:0;border-radius:8px;background:#faf7f0;color:#2b2a26;font:14px/1.5 "Avenir Next",Seravek,Ubuntu,"Segoe UI",sans-serif}#creditos::backdrop{background:#0008}#creditos h2{margin:0;font-size:18px}#creditos ul{padding-left:18px}#creditos li{margin:6px 0}#creditos a{color:#1d4ed8}
 @media(max-width:980px){#info:not([hidden])~#entrar{display:none}}
 @media(max-width:560px){#ctl{width:auto;right:12px;padding:10px 12px}#casa{width:auto;right:12px;padding:10px 12px}#casa .ayuda{display:none}#casa .row{margin-top:6px}#cr{display:none}}
@@ -38,6 +38,7 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 <div class="row"><button data-view="aire">Aire</button><button data-view="mar">Mar</button><button data-view="foro">Foro</button><button data-view="calle">Calle</button><button data-view="casa">Dofins</button><button data-view="heura">Heura</button><button data-view="termas">Termas</button></div>
 <div class="ly"><label><input type="checkbox" data-layer="moderno">Badalona actual</label><label><input type="checkbox" data-layer="digs">Zonas excavadas</label><label><input type="checkbox" data-layer="teatro" checked>Teatro (s. II)</label><label><input type="checkbox" data-layer="casas" checked>Casas</label><label><input type="checkbox" data-layer="labels" checked>Nombres</label></div>
 <!--GLB-->
+<a class="enl" href="fuentes.html" target="_blank">De dónde sale cada dato</a>
 <button class="enl creditos">Fuentes y licencias</button></details>
 <details class="pn" id="casa" open hidden><summary><span id="titulo">Casa dels Dofins</span><span id="aqui" aria-live="polite"></span></summary>
 <div class="row" id="salas"></div>
@@ -45,13 +46,14 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 <div class="row"><button data-mode="ev">Evidencia</button><button data-mode="nat">Materiales</button></div>
 <div class="ly"><label><input type="checkbox" id="tejado" checked>Tejado</label></div>
 <p class="ayuda">Arrastra para mirar. Toca el suelo o usa WASD para andar. Toca un objeto para saber qué es.</p>
-<button class="ir" id="salir">Salir a la ciudad</button> <button class="enl creditos">Fuentes y licencias</button></details>
+<button class="ir" id="salir">Salir a la ciudad</button> <a class="enl" href="fuentes.html" target="_blank">De dónde sale cada dato</a><button class="enl creditos">Fuentes y licencias</button></details>
 <div class="pn" id="info" hidden aria-live="polite"></div>
 <div id="entrar"><button class="ir" data-entrar="dofins">Entrar en la Casa dels Dofins</button><button class="ir" data-entrar="heura">Entrar en la Casa de l'Heura</button><button class="ir" data-entrar="termas">Entrar en las termas</button></div>
 <div id="cr">Relieve: ICGC, CC BY 4.0. Calles actuales: © OpenStreetMap. Mosaicos de los Dofins: a partir de fotos de Enric, CC BY-SA 4.0</div></div>
 <dialog id="creditos" aria-labelledby="cr-t"><h2 id="cr-t">Fuentes y licencias</h2>
 <p>Es una interpretación divulgativa, no un trabajo arqueológico ni del Museu de Badalona. El botón «Evidencia» muestra qué está excavado, qué se deduce y qué es inventado.</p>
-<ul><li><b>Ciudad:</b> plano y textos del Museu de Badalona («Carrer dels Arbres 3-22»), tesis de la UAB «L'arquitectura domèstica de les ciutats romanes a Catalunya» y El Diari de Badalona.</li>
+<p><a class="ir" href="fuentes.html" target="_blank">Ver de dónde sale cada dato</a></p>
+<ul><li><b>Ciudad:</b> artículo de Pepita Padrós y Jacinto Sánchez en la revista «Carrer dels Arbres» (Museu de Badalona), tesis de Ada Cortés Vicente «L'arquitectura domèstica de les ciutats romanes de Catalunya» (UAB, 2009) y El Diari de Badalona.</li>
 <li><b>Casa dels Dofins:</b> ficha 34 de la misma tesis, con plantas adaptadas de Comas/Juan 2002.</li>
 <li><b>Casa de l'Heura:</b> ficha 35 de la misma tesis, con las plantas de las dos fases. El este de la casa y el peristilo no se han excavado: su reparto es supuesto. Los mosaicos son dibujos propios a partir de la descripción.</li>
 <li><b>Termas:</b> panel «L'interior de les termes» y plano de la ciudad del Museu de Badalona, <a href="https://visitmuseum.gencat.cat/">audioguía de Visitmuseum</a> y el blog <a href="https://labadalonaromanabaetulo.blogspot.com/">La Badalona Romana</a>. No hemos encontrado una planta con medidas: el error es de más o menos 1 m. Los mosaicos son dibujos propios que imitan los originales, conservados en el museo.</li>
