@@ -8,6 +8,10 @@ Cada elemento está marcado como **excavado**, **deducido** o **inventado**. En 
 
 ## Ver la página
 
+**<https://marciobarrios.github.io/baetulo/>** (unos 9 MB). Se publica sola con cada cambio en `main`.
+
+Para generarla en local:
+
 ```sh
 bun install
 bun run build     # genera baetulo.html
