@@ -179,7 +179,10 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.data
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
 const layer={casas:meshes.casas,teatro:meshes.teatro,moderno:modern,digs};
 document.querySelectorAll('[data-layer]').forEach(b=>b.onchange=()=>{if(b.dataset.layer!=='labels')layer[b.dataset.layer].visible=b.checked,casas();else $('#labels').hidden=!b.checked;dirty=true});
-function casas(){const v=meshes.casas.visible;meshes.volumen.visible=v&&!casa;if(casa)casa.grupo.visible=v;hueco.value.set(...(casa&&v?planta.map((x,i)=>x+(i<2?.3:-.3)):[1,1,0,0]));ren.shadowMap.needsUpdate=true}
+// De lejos las tejas de la casa son más pequeñas que un píxel y parpadean: se dibuja solo su volumen.
+let detalle=false;const centro=new THREE.Vector3(-1,27,-49);
+function verDetalle(d=paseo.activo||cam.position.distanceTo(centro)<(detalle?160:150)){d=!!casa&&d;if(d!==detalle){detalle=d;casas();dirty=true}}
+function casas(){const v=meshes.casas.visible;meshes.volumen.visible=v&&!detalle;if(casa)casa.grupo.visible=v&&detalle;hueco.value.set(...(detalle&&v?planta.map((x,i)=>x+(i<2?.3:-.3)):[1,1,0,0]));ren.shadowMap.needsUpdate=true}
 function glb(){return new Promise((ok,no)=>new GLTFExporter().parse(model,ok,no,{binary:true,onlyVisible:false}))}
 window.__glb=async()=>{const b=new Uint8Array(await glb());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
 
@@ -209,7 +212,7 @@ const paseo=crearPaseo({cam,el,suelo:(x,z)=>enSolar({x,z})?null:H(x,-z)+.42,
   solidos:(x,z)=>[...(casa?.solidos()??[]),...(enSolar({x,z},1)?[]:['casas','volumen','publicos','muralla','teatro']).map(k=>meshes[k]).filter(m=>m.visible)],
   obstaculos:()=>casa?.obstaculos()??[],
   alPisar:h=>{const o=h&&casa?.objeto(h);$('#aqui').textContent=o?o.nombre+' · '+evn[o.e].toLowerCase():'Calle'},alTocar:tocar});
-async function entrar(sala='puerta'){const b=$('#entrar');b.disabled=true;try{await lista}finally{b.disabled=false}if(!casa)return;
+async function entrar(sala='puerta'){const b=$('#entrar');b.disabled=true;try{await lista}finally{b.disabled=false}if(!casa)return;verDetalle(true);
   if(!meshes.casas.visible)$('[data-layer=casas]').click();
   fly=null;ctl.enabled=false;info.hidden=true;cam.fov=68;cam.near=.08;cam.updateProjectionMatrix();document.body.classList.add('dentro');$('#casa').hidden=false;$('#ctl').open=false;if(mode==='ev')setMode('nat');
   const[a,b_]=SALAS[sala];paseo.entrar(aMundo(...a),aMundo(...b_));dirty=true}
@@ -231,5 +234,5 @@ function place(){if(paseo.activo)return;const w=el.clientWidth,h=el.clientHeight
   let on=q.z<1&&x>0&&x<w&&y>0&&y<h&&(l.cls==='now'?modern.visible:!(l.id==='teatro'&&!meshes.teatro.visible));const r=[x-bw/2,y-28,x+bw/2,y];if(on&&used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))on=false;if(on)used.push(r);
   l.b.style.visibility=on?'visible':'hidden';l.b.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
 let antes=performance.now();
-(function loop(){requestAnimationFrame(loop);const t=performance.now(),dt=Math.min(.05,(t-antes)/1000);antes=t;if(paseo.activo){if(paseo.avanza(dt)||dirty){ren.render(scene,cam);dirty=false}return}if(fly){const k=Math.min(1,(performance.now()-fly.t0)/1100),s=k*k*(3-2*k);cam.position.lerpVectors(fly.a,fly.b,s);ctl.target.lerpVectors(fly.c,fly.d,s);if(k===1)fly=null;dirty=true}
+(function loop(){requestAnimationFrame(loop);const t=performance.now(),dt=Math.min(.05,(t-antes)/1000);antes=t;verDetalle();if(paseo.activo){if(paseo.avanza(dt)||dirty){ren.render(scene,cam);dirty=false}return}if(fly){const k=Math.min(1,(performance.now()-fly.t0)/1100),s=k*k*(3-2*k);cam.position.lerpVectors(fly.a,fly.b,s);ctl.target.lerpVectors(fly.c,fly.d,s);if(k===1)fly=null;dirty=true}
   ctl.update();const fl=Math.max(1,H(cam.position.x,-cam.position.z)+1.6);if(cam.position.y<fl){cam.position.y=fl;cam.lookAt(ctl.target);dirty=true}if(dirty){ren.render(scene,cam);place();dirty=false}})();
