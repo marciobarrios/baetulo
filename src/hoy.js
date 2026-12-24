@@ -142,14 +142,14 @@ function muelle() {
   return g;
 }
 
-export async function crearHoy({fondo, niebla, recinto, escala, aniso, sombra}) {
+export async function crearHoy({fondo, niebla, escala, aniso, sombra}) {
   const escena = new THREE.Scene(); escena.background = fondo; escena.fog = niebla;
   escena.add(new THREE.HemisphereLight('#eef4fa', '#a3a6a4', 1.7));
   const sol = new THREE.DirectionalLight('#fff4e2', 2.3); sol.position.set(-570, 780, 1152); sol.target.position.set(0, 0, 432); sol.castShadow = true; sol.shadow.mapSize.set(sombra, sombra);
   Object.assign(sol.shadow.camera, {left: -1000, right: 1000, top: 800, bottom: -800, near: 20, far: 2600}); sol.shadow.bias = -.0008; sol.shadow.normalBias = 1; escena.add(sol, sol.target);
   const mar = new THREE.Mesh(new THREE.PlaneGeometry(6000, 4000), new THREE.MeshLambertMaterial({color: '#5f97a6'})); mar.rotation.x = -Math.PI / 2; mar.position.set(0, .1, 2205);
   const e = await edificios(), capaCostas = costas(suelo, true);
-  escena.add(mar, terreno(escala, aniso), e.malla, e.lineas, muelle(), cinta([...recinto, recinto[0]], 4, TONO.roma, {alto: suelo, opacidad: .9}), capaCostas);
+  escena.add(mar, terreno(escala, aniso), e.malla, e.lineas, muelle(), cinta([...P.limite, P.limite[0]], 4, TONO.roma, {alto: suelo, opacidad: .9}), capaCostas);
   return {escena, costas: capaCostas, triangulos: e.cual.length,
     toca(ray) { // el edificio tocado, o nada
       const h = ray.intersectObject(e.malla)[0]; if (!h) return null;

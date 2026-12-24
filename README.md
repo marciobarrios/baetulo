@@ -10,11 +10,13 @@ Reconstrucción en 3D de Baetulo, la Badalona romana: la ciudad en volúmenes, p
 
 Con **Comparar**, una cortina separa Baetulo de la Badalona actual, vistas desde el mismo punto. También se marcan la costa romana y la playa de hoy.
 
+![Baetulo y la Badalona actual, con las dos líneas de costa](docs/web-comparar.png)
+
 Cada elemento está marcado como **excavado**, **deducido** o **inventado**. En la página se ve con el botón «Evidencia» o al tocar cualquier cosa.
 
 ## Ver la página
 
-**<https://marciobarrios.github.io/baetulo/>** (unos 18 MB). Se publica sola con cada cambio en `main`.
+**<https://marciobarrios.github.io/baetulo/>** (unos 19 MB). Se publica sola con cada cambio en `main`.
 
 Para generarla en local:
 
@@ -74,7 +76,11 @@ La costa romana se cambia a mano en `data/plan.json` (`costa`): es una lista de 
 
 ## Coordenadas
 
-Metros. `u` va paralela a la costa, positiva hacia el noreste; `v`, hacia la montaña. El origen es el centro del recinto: EPSG:25831, E 437019,5, N 4589313,4, giro de 33° y un error estimado de 5 m. En Three.js, `x = u`, `y` es la altura y `z = -v`.
+Metros. `u` va paralela a la costa, positiva hacia el noreste; `v`, hacia la montaña. El origen es el centro del recinto que se proponía en 1994: EPSG:25831, E 437019,5, N 4589313,4, giro de 33° y un error estimado de 5 m. En Three.js, `x = u`, `y` es la altura y `z = -v`.
+
+El límite de la ciudad, las calles, la muralla, el foro y la costa siguen la tesis de Clara Forn, [«Baetulo de l'origen a la fi»](https://www.tdx.cat/handle/10803/692830) (UAB, 2024). Están medidos sobre sus planos, con un error de unos 3 m en las calles; la costa lleva un margen de ±50 m. El teatro es del siglo II, posterior al resto de lo que se ve.
+
+Entre la Via Augusta y la playa el suelo romano está rebajado respecto al actual, porque las cotas de las excavaciones quedan entre 3 y 5 m más abajo. La capa romana puede estar unos 6 m al oeste de los edificios actuales: es lo que sale al compararla con 12 parcelas del Catastro, y no se ha corregido.
 
 La casa se lee en píxeles de la planta publicada (22,9 px = 1 m). En la ciudad está centrada en su manzana, con el atrio a la altura de la calle de la entrada: es un ajuste, no una cota medida.
 

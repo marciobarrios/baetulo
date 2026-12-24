@@ -1,5 +1,5 @@
 {
- "nota": "Metros. u = paralelo a la costa (positivo hacia el noreste), v = hacia la montaña. Origen: centro del recinto. e: 0 excavado, 1 deducido, 2 inventado.",
+ "nota": "Metros. u = paralelo a la costa (positivo hacia el noreste), v = hacia la montaña. Origen: centro del recinto de la hipótesis de 1994. Límite, calles, muralla y costa: tesis de C. Forn (fuente L), medidos sobre sus planos con un error de unos 3 m. e: 0 excavado, 1 deducido, 2 inventado.",
  "origen": {"crs":"EPSG:25831","E":437019.5,"N":4589313.4,"giro_grados":33.0,"error_estimado_m":5},
  "fuentes": {
   "A":"P. Padrós y J. Sánchez, «La gestió dels residus urbans a la ciutat romana de Baetulo», revista Carrer dels Arbres, 3.ª época, n.º 22",
@@ -10,40 +10,47 @@
   "F":"Museu de Badalona, panel «L'interior de les termes» y audioguía de Visitmuseum","G":"Carmen Segura, blog «La Badalona Romana», «Les termes», 2010",
   "L":"Clara Forn, «Baetulo de l'origen a la fi (II ANE – VIII DNE)», tesis de la UAB, 2024","M":"Elaboración propia a partir de los datos de la Dirección General del Catastro","N":"IGN, obra derivada de MDT05, CC BY 4.0, scne.es"
  },
- "recinto": {"u":130.5,"v":206.5},
- "costa": {"margen":50,"linea":[[-704,-420],[-400,-340],[-130,-300],[130,-255],[400,-250],[704,-250]]},
+ "limite": [[-119,-251.5],[133,-251.5],[133,-107],[160,-62.5],[160,17],[52,289.5],[-119,289.5]],
+ "muralla": [
+  {"lado":"este","linea":[[133,-251.5],[133,-107],[160,-62.5],[160,33]],"excavado":[[-192,-168],[-140,-120]],"puertas":[-179.8,-111],"torres":[-179.8]},
+  {"lado":"oeste","linea":[[-119,-251.5],[-119,-90]],"excavado":[[-232,-220]],"puertas":[-179.8],"torres":[-179.8]}],
+ "costa": {"margen":50,"linea":[[-704,-343],[-655,-340],[-525,-327],[-437,-330],[-336,-324],[-292,-320],[-249,-309],[-192,-307],[-37,-303],[-1,-296],[47,-281],[83,-274],[131,-255.5],[204,-249],[267,-265],[305,-322],[360,-245],[445,-188],[556,-175],[601,-179],[704,-185]]},
  "hoy": [["Santa Maria",[-1,-44],24],["Museu de Badalona",[77,-151],20],["Plaça de la Vila",[-67,-348],14],["Carrer de Mar",[-55,-610],14],["Via Augusta",[-181,-223],14],
   ["Passeig de la Rambla",[155,-681],8],["Estació de tren",[-224,-814],12],["Platja de l'Estació",[-300,-915],3],["Platja dels Pescadors",[230,-725],3],["Pont del Petroli",[-621,-1210],10],["Autopista C-31",[-330,190],8],["Metro Pompeu Fabra",[-364,-288],12]],
  "destacados": ["Museu de Badalona","Iglesia de Santa Maria"],
  "cardines": [
-  {"n":"Cardo VI","c":-93.6,"w":5},{"n":"Cardo V","c":-57.4,"w":5},{"n":"Cardo IV","c":-21.3,"w":5},
-  {"n":"Cardo maximus","c":19.1,"w":8},{"n":"Cardo II","c":54.5,"w":5},{"n":"Cardo I","c":91.9,"w":5}],
+  {"n":"K5","c":-100,"w":5,"r":[[-251.5,-111]]},{"n":"K4","c":-49,"w":7,"r":[[-251.5,289.5]]},{"n":"Cardo maximus (K3)","c":19.1,"w":8,"r":[[-251.5,289.5]]},
+  {"n":"K2","c":54.5,"w":5,"r":[[-251.5,-111]]},{"n":"K1","c":91.9,"w":5,"r":[[-251.5,188]]}],
  "decumani": [
-  {"n":"Decumanus VIII","c":164.7,"w":5},{"n":"Decumanus VII","c":119.4,"w":5},{"n":"Decumanus VI","c":72.6,"w":5},
-  {"n":"Decumanus V","c":27.4,"w":5},{"n":"Decumanus IV","c":-20.6,"w":5},{"n":"Decumanus III","c":-67,"w":5},
-  {"n":"Decumanus maximus","c":-111,"w":9},{"n":"Decumanus I (Vía Augusta)","c":-179.8,"w":5}],
+  {"n":"D10","c":243.5,"w":9,"r":[[-119,70]]},{"n":"D9","c":200,"w":6.7,"r":[[-119,87]]},{"n":"D8","c":158.4,"w":5,"r":[[-119,103]]},{"n":"D7","c":119.4,"w":5,"r":[[-119,119]]},
+  {"n":"D6","c":72.6,"w":5,"r":[[-119,137]]},{"n":"D5","c":27.4,"w":5,"r":[[-119,155]]},{"n":"D4","c":-20.6,"w":5,"r":[[-119,159]]},{"n":"D3","c":-67,"w":5,"r":[[-119,-45.5],[15.1,157]]},
+  {"n":"Decumanus maximus (D2)","c":-111,"w":9,"r":[[-119,133]]},{"n":"Via Augusta (D1)","c":-179.8,"w":5,"r":[[-300,300]]}],
+ "foro": [-45.5,-106.5,15.1,-23.1],
+ "pasaje": [-22.8,-18.6,62],
  "tramos_excavados": [
-  {"eje":"c","i":3,"a":38,"b":78},{"eje":"c","i":3,"a":-148,"b":-115},{"eje":"c","i":4,"a":-165,"b":-115},
-  {"eje":"d","i":6,"a":23,"b":57},{"eje":"d","i":7,"a":-122,"b":-98},{"eje":"d","i":7,"a":120,"b":160}],
+  {"n":"Cardo maximus (K3)","a":38,"b":78},{"n":"Cardo maximus (K3)","a":-148,"b":-115},{"n":"K2","a":-165,"b":-115},
+  {"n":"Decumanus maximus (D2)","a":23,"b":57},{"n":"Via Augusta (D1)","a":-119,"b":-98},{"n":"Via Augusta (D1)","a":120,"b":160}],
  "excavaciones": [
   [-40,120,0,145],[-15.7,42.5,18,70.4],[24,43.5,45,69],[-14,2,-7,13],[23,7,30,14],[63,-3,77,18],
   [111,5,179,37],[-59,-82,-42,-65],[20,-107,48.5,-95],[15,-167,51.5,-114],[53,-165,77,-114],
   [97.5,-176,120,-157.5],[129.6,-178,162,-150],[120,-138.5,135,-129],[-121,-180,-100,-161],[-76,-177,-53,-163],[-59,-218,-50,-203],[22,-213,47,-191.5]],
  "sitios": {
-  "dofins":{"t":"Casa dels Dofins","e":0,"p":[0,56],"x":"Planta parcial excavada, con un atrio de 10,45 × 9 m, mosaicos y, en una segunda fase, elaboración de vino. La altura y el tejado son hipotéticos.","f":"B"},
+  "dofins":{"t":"Casa dels Dofins","e":0,"p":[0,56],"x":"Planta parcial excavada, con un atrio de 10,45 × 9 m, mosaicos y, en una segunda fase, elaboración de vino. La entrada no se ha encontrado: se supone al oeste, por un pasaje desde la calle D5. La altura y el tejado son hipotéticos.","f":"B, L"},
   "heura":{"t":"Casa de l'Heura","e":0,"p":[37.5,50],"x":"Vecina de la Casa dels Dofins, al otro lado del cardo maximus. Se construyó hacia el cambio de era y en el siglo I se añadió un sector para hacer vino. Se han excavado parte del atrio de cuatro columnas, las salas con mosaicos y el triclinio; el este de la casa y el peristilo son supuestos.","f":"B"},
   "termas":{"t":"Termas","e":0,"p":[67,-150],"x":"Baños públicos del siglo I a. C., conservados bajo el museo actual. Se han excavado las tres salas de baño, el vestuario y las piscinas; la palestra, las alturas y las bóvedas son deducciones o hipótesis. Medidas con un error de ±1 m.","f":"A, F, G"},
   "tiendas":{"t":"Casas y tiendas del decumanus","e":0,"p":[37,-135],"x":"Zona excavada bajo la plaza de Font i Cussó, hoy parte del museo. Aquí solo se representa la manzana, no cada tabique.","f":"A"},
-  "foro":{"t":"Foro","e":1,"p":[-20,-46],"x":"Situado como en el plano de la tesis: dos manzanas, unos 3.000 m². La prensa habla de casi 5.000 m² y hay otra hipótesis que lo extiende cuesta abajo. Los pórticos son inventados.","f":"B, C"},
+  "foro":{"t":"Foro","e":1,"p":[-20,-52],"x":"Dos manzanas en terrazas, entre el decumanus maximus y D4, según el plano de la tesis de 2024, que propone incluso una plaza mayor, de 100 × 82 m. Los pórticos y la altura de cada terraza son inventados.","f":"L, B, C"},
   "templo":{"t":"Templo","e":1,"p":[2,-40],"x":"Bajo la iglesia de Santa Maria hay una esquina que se interpreta como parte del podio. Tamaño, orientación y columnas son inventados.","f":"B, C"},
   "teatro":{"t":"Teatro","e":1,"p":[-66,-87.7],"x":"44 m de diámetro según los cimientos parciales. Probablemente del siglo II, posterior a buena parte de la ciudad. Altura y escena hipotéticas.","f":"A, B"},
-  "muralla":{"t":"Muralla","e":1,"p":[-130,60],"x":"Recinto de 413 × 261 m. El trazado es una hipótesis publicada; altura, número y forma de las torres son inventados.","f":"A, B"},
-  "puerta":{"t":"Puerta oriental","e":0,"p":[131,-180],"x":"En los años 30 aparecieron aquí la muralla, una torre que defendía la puerta y un tramo de la Vía Augusta, casi junto al mar.","f":"A"},
+  "muralla":{"t":"Muralla","e":1,"p":[-119,-140],"x":"Dos lienzos, uno a cada flanco: unos 290 m al este y 160 m al oeste. Según la tesis de 2024 no cerraba por el mar ni por la parte alta. Hay tramos excavados en los dos lados; la altura y las torres son inventadas. Se levantó hacia 75-50 a. C. y perdió su función desde Augusto.","f":"L, A"},
+  "puerta":{"t":"Puerta oriental","e":0,"p":[134,-180],"x":"En los años 30 aparecieron aquí la muralla, una torre que defendía la puerta y un tramo de la Vía Augusta, casi junto al mar.","f":"A, L"},
   "costa":{"t":"Costa romana","e":1,"x":"Posición aproximada de la playa: a 75-120 m de la Via Augusta, medida sobre los planos de la tesis, con un margen de ±50 m. La tesis la deduce del relieve antiguo (cota de 5 m) y habla de un «possible» frente de playa. Es menos segura hacia los lados.","f":"L"},
   "playa":{"t":"Playa actual","e":null,"x":"La orilla avanzó sobre todo en la Edad Media y la Edad Moderna, y el arenal se fue urbanizando entre los siglos XVIII y XX. Entre 1956 y hoy apenas ha cambiado.","f":"E, L"},
-  "calle":{"t":"Calle","e":1,"x":"Retícula propuesta a partir de los colectores de los cardines y de los edificios localizados. Calles de 5 m; las dos principales, de 8 y 9 m.","f":"A, B"},
+  "maritimo":{"t":"Barrio marítimo","e":2,"p":[-15,-215],"x":"Fila de manzanas entre la Via Augusta y la playa, construida desde época de Augusto, quizá con tiendas y almacenes. Hay restos excavados en Via Augusta 18, Temple 8 y Sant Anastasi. Las casas que se ven aquí son inventadas.","f":"L"},
+  "calle":{"t":"Calle","e":1,"x":"Trazado propuesto a partir de los colectores, las fachadas y los edificios localizados: 10 decumani y 5 cardines, dos de ellos solo en la parte baja.","f":"L, A, B"},
+  "pasaje":{"t":"Pasaje de entrada","e":1,"x":"La casa no llegaba a la calle K4, a más de 20 m. La tesis de 2024 propone entrar por un recorrido en L, quizá con un pasaje desde D5. La forma y la anchura son inventadas.","f":"L"},
   "callex":{"t":"Calle, tramo documentado","e":0,"x":"Tramo localizado en excavación. Extensión aproximada.","f":"A"},
-  "casa":{"t":"Casa de relleno","e":2,"x":"Inventada. Arriba se colocan casas grandes con atrio y abajo parcelas pequeñas, como describen las fuentes para cada zona.","f":"A (solo el tipo de barrio)"},
+  "casa":{"t":"Casa de relleno","e":2,"x":"Inventada. Arriba se colocan casas grandes con atrio y abajo parcelas pequeñas, como describen las fuentes para cada zona.","f":"A, L (solo el tipo de barrio)"},
   "arbol":{"t":"Vegetación","e":2,"x":"Decorativa.","f":"ninguna"}
  }
 }
