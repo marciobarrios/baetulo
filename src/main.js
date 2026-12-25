@@ -182,7 +182,7 @@ const orillas=costas(H);scene.add(orillas);
 
 // ---- interfaz ---------------------------------------------------------
 const $=s=>document.querySelector(s),info=$('#info'),labels=[];
-const evn=e=>tr(['Excavat','Deduït','Inventat'],['Excavado','Deducido','Inventado'])[e],pagFuentes=()=>tr('fuentes.html','fuentes-es.html');
+const evn=e=>tr(['Excavat','Deduït','Inventat'],['Excavado','Deducido','Inventado'])[e],pagFuentes=()=>tr('fonts.html','fuentes.html');
 // Cada fuente enlaza con su ficha en la página de fuentes, y cada lugar, con su explicación.
 function citar(p,f,id,nota=''){const a=(t,h)=>{const n=document.createElement('a');n.textContent=t;n.href=pagFuentes()+'#'+h;n.target='_blank';return n};
   const q=tx(f).split(', ').flatMap((k,i)=>[i?'; ':'',P.fuentes[k[0]]&&!/^\w{2}/.test(k)?a(tx(P.fuentes[k[0]])+k.slice(1),'fuente-'+k[0]):k]);
@@ -297,7 +297,7 @@ const lista=turno;
 document.querySelectorAll('[data-es]').forEach(n=>n.dataset.ca=n.getAttribute('aria-label'));
 function setIdioma(k){document.documentElement.lang=k;
   document.querySelectorAll('[data-es]').forEach(n=>n.setAttribute('aria-label',n.dataset[k]));document.querySelectorAll('[data-idioma]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.idioma===k));
-  document.querySelectorAll('a[href^=fuentes]').forEach(a=>a.href=pagFuentes());labels.forEach(l=>l.b.textContent=tx(l.t));info.hidden=true;mueveCorte(corte);if(paseo.activo){panel(dentro);aqui()}}
+  document.querySelectorAll('a[href="fonts.html"],a[href="fuentes.html"]').forEach(a=>a.href=pagFuentes());labels.forEach(l=>l.b.textContent=tx(l.t));info.hidden=true;mueveCorte(corte);if(paseo.activo){panel(dentro);aqui()}}
 document.querySelectorAll('[data-idioma]').forEach(b=>b.onclick=()=>{const k=b.dataset.idioma;setIdioma(k);try{history.replaceState(null,'',(k==='es'?'?lang=es':location.pathname)+location.hash)}catch{}});
 setIdioma(idioma());
 // Enlaces desde la página de fuentes: #ver-foro abre la ficha del lugar; #entrar-termas entra en el edificio.

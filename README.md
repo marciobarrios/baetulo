@@ -25,7 +25,7 @@ bun install
 bun run build     # genera baetulo.html
 ```
 
-`baetulo.html` es un único archivo, sin servidor ni conexión: basta con abrirlo. El mismo comando genera `fuentes.html` y `fuentes-es.html`, la página que explica de dónde sale cada dato, en catalán y en castellano. Se enlazan entre sí, así que déjalas en la misma carpeta.
+`baetulo.html` es un único archivo, sin servidor ni conexión: basta con abrirlo. El mismo comando genera `fonts.html` y `fuentes.html`, la página que explica de dónde sale cada dato, en catalán y en castellano. Se enlazan entre sí, así que déjalas en la misma carpeta.
 
 Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las flechas para andar, `Esc` para volver a la ciudad. Las paredes, las columnas y los muebles cierran el paso.
 
@@ -35,7 +35,7 @@ Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las 
 |---|---|
 | `data/` | Plano de la ciudad con sus fuentes (`plan.json`), relieve, calles y costa actuales, y edificios actuales |
 | `data/preparar.py` | Descarga y prepara los datos de la Badalona actual |
-| `src/fuentes.html`, `src/fuentes-es.html` | Página de fuentes, en catalán y en castellano, con el estilo común en `src/fuentes.css`: qué está excavado, qué se deduce y qué es inventado, con las referencias. Cada lugar y cada fuente de `plan.json` ha de tener su ficha en las dos (`lugar-…`, `fuente-…`); si falta alguna, `build.sh` falla |
+| `src/fonts.html`, `src/fuentes.html` | Página de fuentes, en catalán y en castellano, con el estilo común en `src/fuentes.css`: qué está excavado, qué se deduce y qué es inventado, con las referencias. Cada lugar y cada fuente de `plan.json` ha de tener su ficha en las dos (`lugar-…`, `fuente-…`); si falta alguna, `build.sh` falla |
 | `src/idioma.js`, `src/objetos-ca.json` | Los dos idiomas del mapa y los nombres de los objetos en catalán |
 | `docs/fuentes/` | Imágenes de esa página |
 | `src/main.js` | La ciudad: geometría, escena e interfaz |
@@ -111,7 +111,7 @@ Es una interpretación divulgativa hecha con datos públicos. No es un trabajo a
 | `data/plan.json` | CC BY-SA 4.0; las fuentes están en el propio archivo |
 | `data/terrain.json` | Centro derivado del modelo de elevaciones del ICGC; alrededores, obra derivada de MDT05, CC BY 4.0, scne.es. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) |
 | `data/edificios.bin.gz` | Elaboración propia a partir de datos de la [Dirección General del Catastro](https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf): contornos simplificados y número de plantas |
-| Letras de `fuentes.html` | [Alegreya y Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), de Huerta Tipográfica, SIL OFL 1.1 |
+| Letras de `fonts.html` | [Alegreya y Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), de Huerta Tipográfica, SIL OFL 1.1 |
 | `data/modern.json` | © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Texturas de Poly Haven | CC0 |
 
