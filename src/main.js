@@ -4,6 +4,7 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import P from '../data/plan.json';
 import {cargar,DATOS} from './edificio.js';
 import {crearPaseo} from './paseo.js';
+import {idioma,t as tr,tx,objeto as nombreDe} from './idioma.js';
 import {crearHoy,costas,callesSobre,costaRoma,costaHoy,relieve,cinta,AVANCE} from './hoy.js';
 
 const EV=['#d9982b','#3f8f95','#b9b4ab'];
@@ -181,15 +182,15 @@ const orillas=costas(H);scene.add(orillas);
 
 // ---- interfaz ---------------------------------------------------------
 const $=s=>document.querySelector(s),info=$('#info'),labels=[];
-const evn=['Excavado','Deducido','Inventado'];
-// Cada fuente enlaza con su ficha en fuentes.html, y cada lugar, con su explicación.
-function citar(p,f,id,nota=''){const a=(t,h)=>{const n=document.createElement('a');n.textContent=t;n.href='fuentes.html#'+h;n.target='_blank';return n};
-  const q=f.split(', ').flatMap((k,i)=>[i?'; ':'',P.fuentes[k[0]]&&!/^\w{2}/.test(k)?a(P.fuentes[k[0]]+k.slice(1),'fuente-'+k[0]):k]);
-  p.replaceChildren(q.length>2?'Fuentes: ':'Fuente: ',...q,nota?'. '+nota:'');if(!id)return;const m=document.createElement('p');m.className='src';m.append(a('Cómo lo sabemos','lugar-'+id));p.nextElementSibling?.className==='src'||p.after(m)}
+const evn=e=>tr(['Excavat','Deduït','Inventat'],['Excavado','Deducido','Inventado'])[e],pagFuentes=()=>tr('fonts.html','fuentes.html');
+// Cada fuente enlaza con su ficha en la página de fuentes, y cada lugar, con su explicación.
+function citar(p,f,id,nota=''){const a=(t,h)=>{const n=document.createElement('a');n.textContent=t;n.href=pagFuentes()+'#'+h;n.target='_blank';return n};
+  const q=tx(f).split(', ').flatMap((k,i)=>[i?'; ':'',P.fuentes[k[0]]&&!/^\w{2}/.test(k)?a(tx(P.fuentes[k[0]])+k.slice(1),'fuente-'+k[0]):k]);
+  p.replaceChildren(q.length>2?tr('Fonts: ','Fuentes: '):tr('Font: ','Fuente: '),...q,nota?'. '+nota:'');if(!id)return;const m=document.createElement('p');m.className='src';m.append(a(tr('Com ho sabem','Cómo lo sabemos'),'lugar-'+id));p.nextElementSibling?.className==='src'||p.after(m)}
 function ficha(t,e,x,f,id){info.innerHTML='';const add=(t,x,c)=>{const n=document.createElement(t);n.textContent=x;if(c)n.className=c;info.append(n);return n};
-  add('h2',t);if(e!==null)add('p',evn[e],'ev').style.setProperty('--c',EV[e]);add('p',x);if(f)citar(add('p','','src'),f,id);info.hidden=false;return add}
-function show(id,e){const s=P.sitios[id];if(!s)return;const add=ficha(s.t,e??s.e,s.x,s.f,id);if(ED[id]&&!paseo.activo)add('button',ED[id].entra,'ir').onclick=()=>entrar(id)}
-const mk=(t,p,id,cls='',ep='roma',alto=(id==='foro'||!id)?6:15)=>{const b=document.createElement(id?'button':'span');b.className='lb '+cls;b.textContent=t;if(id)b.onclick=()=>show(id);$('#labels').append(b);labels.push({b,ep,id,p:new THREE.Vector3(p[0],Math.max(0,ep==='hoy'?relieve(...p):H(...p))+alto,-p[1])})};
+  add('h2',t);if(e!==null)add('p',evn(e),'ev').style.setProperty('--c',EV[e]);add('p',x);if(f)citar(add('p','','src'),f,id);info.hidden=false;return add}
+function show(id,e){const s=P.sitios[id];if(!s)return;const add=ficha(tx(s.t),e??s.e,tx(s.x),s.f,id);if(ED[id]&&!paseo.activo)add('button',tx(ED[id].entra),'ir').onclick=()=>entrar(id)}
+const mk=(t,p,id,cls='',ep='roma',alto=(id==='foro'||!id)?6:15)=>{const b=document.createElement(id?'button':'span');b.className='lb '+cls;b.textContent=tx(t);if(id)b.onclick=()=>show(id);$('#labels').append(b);labels.push({b,t,ep,id,p:new THREE.Vector3(p[0],Math.max(0,ep==='hoy'?relieve(...p):H(...p))+alto,-p[1])})};
 mk(P.sitios.costa.t,[-230,costaRoma(-230)],'costa','cr','todas',2);mk(P.sitios.playa.t,[140,costaHoy(140)],'playa','ch','todas',2);mk(AVANCE.texto,AVANCE.p,null,'av','todas',2);
 for(const k of['templo','teatro','termas','dofins','foro','puerta','heura','tiendas','muralla','maritimo'])mk(P.sitios[k].t,P.sitios[k].p,k);
 for(const[t,p,h]of P.hoy)mk(t,p,null,'now','hoy',h);
@@ -210,9 +211,9 @@ const movil=Math.min(screen.width,screen.height)<700,mando=$('#cortina');let epo
 const xCorte=()=>epoca==='roma'?1:epoca==='hoy'?0:corte;
 async function setEpoca(k){if(k!=='roma'&&!hoy){const bs=document.querySelectorAll('[data-epoca]');bs.forEach(b=>b.disabled=true);await new Promise(r=>setTimeout(r,40));
     try{hoy=await(creando??=crearHoy({fondo:scene.background,niebla:scene.fog,escala:movil?1.5:2.5,aniso,sombra:movil?2048:4096}));hoy.sinSombra=true;hoy.costas.visible=orillas.visible}
-    catch(x){creando=null;console.error(x);ficha('No se ha podido cargar la Badalona actual',null,'Prueba a recargar la página.');return}finally{bs.forEach(b=>b.disabled=false)}}
+    catch(x){creando=null;console.error(x);ficha(tr("No s'ha pogut carregar la Badalona actual",'No se ha podido cargar la Badalona actual'),null,tr('Prova de tornar a carregar la pàgina.','Prueba a recargar la página.'));return}finally{bs.forEach(b=>b.disabled=false)}}
   epoca=k;info.hidden=true;document.body.classList.toggle('comparar',k==='comparar');document.body.classList.toggle('hoy',k==='hoy');mando.hidden=k!=='comparar';document.querySelectorAll('[data-epoca]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.epoca===k));mueveCorte(corte);if(k!=='hoy')ren.shadowMap.needsUpdate=true}
-function mueveCorte(x){corte=Math.min(.98,Math.max(.02,x));mando.style.left=corte*100+'%';mando.setAttribute('aria-valuenow',Math.round(corte*100));mando.setAttribute('aria-valuetext',Math.round(corte*100)+' % de la vista es Baetulo');dirty=true}
+function mueveCorte(x){corte=Math.min(.98,Math.max(.02,x));mando.style.left=corte*100+'%';mando.setAttribute('aria-valuenow',Math.round(corte*100));mando.setAttribute('aria-valuetext',Math.round(corte*100)+tr(' % de la vista és Baetulo',' % de la vista es Baetulo'));dirty=true}
 document.querySelectorAll('[data-epoca]').forEach(b=>b.onclick=()=>setEpoca(b.dataset.epoca));
 mando.addEventListener('pointerdown',e=>{mando.setPointerCapture(e.pointerId);e.preventDefault();mando.focus()});
 mando.addEventListener('pointermove',e=>{if(!mando.hasPointerCapture(e.pointerId))return;const r=el.getBoundingClientRect();mueveCorte((e.clientX-r.left)/r.width)});
@@ -222,7 +223,7 @@ function dibuja(){for(const k of['orillas','calles','digs'])if(layer[k])layer[k]
   if(x>0){ren.setScissor(0,0,x,h);ren.render(scene,cam)}
   if(x<w&&hoy){ren.shadowMap.needsUpdate=hoy.sinSombra;hoy.sinSombra=false; // cada escena tiene sus sombras y se calculan una vez
     ren.setScissor(x,0,w-x,h);ren.render(hoy.escena,cam)}}
-function tocarHoy(ray){const o=hoy.toca(ray);if(!o){info.hidden=true;return}ficha(o.destacado?P.destacados[o.destacado-1]:'Edificio actual',null,`${o.plantas} ${o.plantas===1?'planta':'plantas'}. La altura dibujada es aproximada: 3,1 m por planta.`,'M')}
+function tocarHoy(ray){const o=hoy.toca(ray);if(!o){info.hidden=true;return}ficha(o.destacado?tx(P.destacados[o.destacado-1]):tr('Edifici actual','Edificio actual'),null,`${o.plantas} ${o.plantas===1?'planta':tr('plantes','plantas')}. `+tr("L'alçària dibuixada és aproximada: 3,1 m per planta.",'La altura dibujada es aproximada: 3,1 m por planta.'),'M')}
 
 // De lejos las tejas de un edificio son más pequeñas que un píxel y parpadean: se dibuja solo su volumen.
 const cargados=()=>Object.values(ED).map(e=>e.c).filter(Boolean);
@@ -248,30 +249,34 @@ const objeto=h=>ED[h.object.parent.name].c.objeto(h);
 const cubre=h=>h.object.userData.id&&!h.object.userData.grande; // muebles y objetos: se consultan, no se pisan
 
 // ---- edificios que se recorren a pie ----------------------------------
-const FOTO={'Mosaico de los delfines':'Dibujo calcado de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0, modificada.','Tablino (2)':'Dibujo simplificado a partir de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0.',
-  'Mosaico de la roseta':'Dibujo propio; las medidas son aproximadas.','Mosaico de los delfines del labrum':'Dibujo propio; la orientación es una deducción.',
-  'Umbral de las hojas de hiedra':'Dibujo propio a partir de la descripción publicada.','Umbral de las rosetas':'Dibujo propio a partir de la descripción publicada.','Umbral del meandro':'Dibujo propio a partir de la descripción publicada.'};
-function showCasa(o){const s=P.sitios[o.id];show(o.id,o.e);info.querySelector('h2').textContent=o.nombre;info.querySelectorAll('p')[1].textContent=s.t+'. '+['Documentado en la excavación; el color y el acabado son una interpretación.','No se conserva, pero se deduce de los restos o de edificios parecidos.','Sin restos que lo confirmen: puesto para completar la escena.'][o.e];
-  citar(info.querySelector('.src'),o.e===2?'ninguna':s.f,o.id,FOTO[o.nombre]);info.querySelector('.ir')?.remove()}
+const PROPIO={ca:'Dibuix propi a partir de la descripció publicada.',es:'Dibujo propio a partir de la descripción publicada.'};
+const FOTO={'Mosaico de los delfines':{ca:"Dibuix calcat d'una foto d'Enric (Wikimedia Commons), CC BY-SA 4.0, modificada.",es:'Dibujo calcado de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0, modificada.'},
+  'Tablino (2)':{ca:"Dibuix simplificat a partir d'una foto d'Enric (Wikimedia Commons), CC BY-SA 4.0.",es:'Dibujo simplificado a partir de una foto de Enric (Wikimedia Commons), CC BY-SA 4.0.'},
+  'Mosaico de la roseta':{ca:'Dibuix propi; les mides són aproximades.',es:'Dibujo propio; las medidas son aproximadas.'},'Mosaico de los delfines del labrum':{ca:"Dibuix propi; l'orientació és una deducció.",es:'Dibujo propio; la orientación es una deducción.'},
+  'Umbral de las hojas de hiedra':PROPIO,'Umbral de las rosetas':PROPIO,'Umbral del meandro':PROPIO};
+function showCasa(o){const s=P.sitios[o.id];show(o.id,o.e);info.querySelector('h2').textContent=nombreDe(o.nombre);info.querySelectorAll('p')[1].textContent=tx(s.t)+'. '+tr(["Documentat a l'excavació; el color i l'acabat són una interpretació.","No es conserva, però es dedueix de les restes o d'edificis semblants.","Sense restes que ho confirmin: posat per completar l'escena."],
+    ['Documentado en la excavación; el color y el acabado son una interpretación.','No se conserva, pero se deduce de los restos o de edificios parecidos.','Sin restos que lo confirmen: puesto para completar la escena.'])[o.e];
+  citar(info.querySelector('.src'),o.e===2?tr('cap','ninguna'):s.f,o.id,FOTO[o.nombre]&&tx(FOTO[o.nombre]));info.querySelector('.ir')?.remove()}
 const ZP=-.7,ZT=-.45,ZH=-.4;
 const ED={ // salas: dónde se está y hacia dónde se mira, en las coordenadas del modelo
-  dofins:{entra:'Entrar en la Casa dels Dofins',capa:'volumen',vista:'casa',centro:new THREE.Vector3(-1,27,-49),fases:true,salas:{
+  dofins:{entra:{ca:'Entra a la Casa dels Dofins',es:'Entrar en la Casa dels Dofins'},capa:'volumen',vista:'casa',centro:new THREE.Vector3(-1,27,-49),fases:true,salas:{
     Puerta:[[295,752,.1],[573,752,1.5]],Atrio:[[372,792,0],[573,735,1.35]],Tablino:[[684,756,0],[480,748,.9]],Triclinio:[[520,608,0],[400,520,.9]],
     Oecus:[[700,990,ZP],[600,840,ZP+1.3]],Peristilo:[[717,1335,ZP],[668,1006,.5]],Patio:[[1055,800,-.12],[860,600,.4]]}},
-  heura:{entra:'Entrar en la Casa de l\'Heura',capa:'heura',vista:'heura',centro:new THREE.Vector3(37.5,27.75,-50),fases:true,salas:{
+  heura:{entra:{ca:'Entra a la Casa de l\'Heura',es:'Entrar en la Casa de l\'Heura'},capa:'heura',vista:'heura',centro:new THREE.Vector3(37.5,27.75,-50),fases:true,salas:{
     Puerta:[[-1.4,26.07,-.1],[6,26.1,1.4]],Atrio:[[12,21.2,0],[20.5,28.6,1.2]],Hiedra:[[13.1,30.35,0],[13.1,32,.1]],'Triclinio 6':[[17.7,32.1,0],[17.7,38.5,.7]],Tablinum:[[23.4,26,0],[27.5,26,.9]],
     'Triclinio 7':[[10.3,15,ZH],[2.5,18.5,.1]],Peristilo:[[21.3,1.6,ZH],[13,14.1,.9]],Patio:[[1.9,26.6,-.1],[7,37,.1]]}},
-  termas:{entra:'Entrar en las termas',capa:'termas',vista:'termas',centro:new THREE.Vector3(67.3,14,150.4),salas:{
+  termas:{entra:{ca:'Entra a les termes',es:'Entrar en las termas'},capa:'termas',vista:'termas',centro:new THREE.Vector3(67.3,14,150.4),salas:{
     Puerta:[[-2,4.3,ZT],[5,4.3,1]],Palestra:[[15.5,2.6,ZT],[7,10.6,.9]],Vestuario:[[5.6,18.6,ZT],[2.6,22.6,.5]],Frigidarium:[[15.1,11.8,0],[9.6,16,.5]],
     Tepidarium:[[15.1,18.8,0],[9,21.8,1.1]],Caldarium:[[9,28.8,0],[15.6,25.2,.9]],Horno:[[18.7,18.6,ZT],[18.2,23.2,0]]}}};
 for(const k in ED)Object.assign(ED[k],{id:k,planta:DATOS[k].planta,c:null,cerca:false,techo:true});
-let dentro=ED.dofins;
+let dentro=ED.dofins,pisado=null;
+const aqui=()=>$('#aqui').textContent=pisado?nombreDe(pisado.nombre)+' · '+evn(pisado.e).toLowerCase():tr('Carrer','Calle');
 const paseo=crearPaseo({cam,el,suelo:(x,z)=>enSolar({x,z})?null:H(x,-z)+.42,
   // dentro del solar basta con la casa; en la calle cuenta todo
   solidos:(x,z)=>[...cargados().flatMap(c=>c.solidos()),...(enSolar({x,z},1)?[]:['casas','volumen','heura','termas','publicos','muralla','teatro']).map(k=>meshes[k]).filter(m=>m.visible)],
   obstaculos:()=>cargados().flatMap(c=>c.obstaculos()),
-  alPisar:h=>{const o=h&&h.object.userData.id?objeto(h):null;if(o&&ED[o.id]!==dentro)panel(ED[o.id]);$('#aqui').textContent=o?o.nombre+' · '+evn[o.e].toLowerCase():'Calle'},alTocar:tocar});
-function panel(e){dentro=e;$('#titulo').textContent=P.sitios[e.id].t;$('#salas').replaceChildren(...Object.keys(e.salas).map(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>entrar(e.id,k);return b}));
+  alPisar:h=>{const o=h&&h.object.userData.id?objeto(h):null;if(o&&ED[o.id]!==dentro)panel(ED[o.id]);pisado=o;aqui()},alTocar:tocar});
+function panel(e){dentro=e;$('#titulo').textContent=tx(P.sitios[e.id].t);$('#salas').replaceChildren(...Object.keys(e.salas).map(k=>{const b=document.createElement('button');b.textContent=nombreDe(k);b.onclick=()=>entrar(e.id,k);return b}));
   $('#fases').hidden=!e.fases;$('#tejado').checked=e.techo;if(e.fases&&e.c)fases()}
 async function entrar(id='dofins',sala='Puerta'){const e=ED[id],bs=document.querySelectorAll('#entrar button');bs.forEach(b=>b.disabled=true);try{await e.lista}finally{bs.forEach(b=>b.disabled=false)}if(!e.c)return;
   if(e.fases&&!meshes.casas.visible)$('[data-layer=casas]').click();
@@ -286,13 +291,20 @@ $('#tejado').onchange=e=>{dentro.techo=e.target.checked;dentro.c.poner('techo',d
 addEventListener('keydown',e=>{if(e.key==='Escape'&&paseo.activo&&!$('#creditos').open)salir()});
 let turno=new Promise(r=>setTimeout(r,60)); // de uno en uno, para no parar la página
 for(const e of Object.values(ED))turno=e.lista=turno.then(()=>cargar(e.id,EV,ren.capabilities.getMaxAnisotropy())).then(c=>{e.c=c;c.grupo.visible=false;scene.add(c.grupo);c.modo(mode);verDetalle();casas();dirty=true})
-  .catch(x=>{console.error(x);const b=$(`[data-entrar=${e.id}]`);b.textContent='No se ha podido cargar: '+P.sitios[e.id].t});
+  .catch(x=>{console.error(x);const b=$(`[data-entrar=${e.id}]`);b.textContent=tr("No s'ha pogut carregar: ",'No se ha podido cargar: ')+tx(P.sitios[e.id].t)});
 const lista=turno;
-// Enlaces desde fuentes.html: #ver-foro abre la ficha del lugar; #entrar-termas entra en el edificio.
+// ---- idioma: los textos fijos llevan los dos en page.html y el CSS esconde uno; aquí, el resto
+document.querySelectorAll('[data-es]').forEach(n=>n.dataset.ca=n.getAttribute('aria-label'));
+function setIdioma(k){document.documentElement.lang=k;
+  document.querySelectorAll('[data-es]').forEach(n=>n.setAttribute('aria-label',n.dataset[k]));document.querySelectorAll('[data-idioma]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.idioma===k));
+  document.querySelectorAll('a[href="fonts.html"],a[href="fuentes.html"]').forEach(a=>a.href=pagFuentes());labels.forEach(l=>l.b.textContent=tx(l.t));info.hidden=true;mueveCorte(corte);if(paseo.activo){panel(dentro);aqui()}}
+document.querySelectorAll('[data-idioma]').forEach(b=>b.onclick=()=>{const k=b.dataset.idioma;setIdioma(k);try{history.replaceState(null,'',(k==='es'?'?lang=es':location.pathname)+location.hash)}catch{}});
+setIdioma(idioma());
+// Enlaces desde la página de fuentes: #ver-foro abre la ficha del lugar; #entrar-termas entra en el edificio.
 async function irA(){const[,k,id]=location.hash.match(/^#(ver|entrar)-(\w+)$/)||[],s=P.sitios[id];if(k==='entrar'&&ED[id]){entrar(id);return}
   if(!s)return;if(paseo.activo)salir(true);if(id==='playa')await setEpoca('comparar');else if(epoca==='hoy')await setEpoca('roma');if(ED[id])go(ED[id].vista,true);else if(id==='foro')go('foro',true);else if(id==='calle')go('calle',true);else if(id==='costa'||id==='playa')go('costa',true);else if(s.p){const[u,v]=s.p,y=H(u,v),[a,b]=[cam.position,ctl.target];a.set(u-45,y+80,-v+125);b.set(u,y+4,-v);ctl.update();dirty=true}else go('aire',true);show(id)}
 addEventListener('hashchange',irA);
-window.__app={setEpoca,mueveCorte,get hoy(){return hoy},setMode,go,cam,ren,labels,entrar,salir,lista,paseo,ED};
+window.__app={setIdioma,setEpoca,mueveCorte,get hoy(){return hoy},setMode,go,cam,ren,labels,entrar,salir,lista,paseo,ED};
 function size(){const w=el.parentElement.clientWidth,h=el.parentElement.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
 if(el.parentElement.clientWidth<561)$('#ctl').open=$('#casa').open=false;new ResizeObserver(size).observe(el.parentElement);size();go('aire',true);setMode('ev');ctl.addEventListener('change',()=>dirty=true);ctl.addEventListener('start',()=>fly=null);irA();
 const q=new THREE.Vector3();

@@ -48,7 +48,7 @@ const medida = (() => { // de la costa romana a la actual, por el camino más co
   for (let u = -400; u < 400; u++) { const e = Math.hypot(u - a[0], costaHoy(u) - a[1]); if (e < d) { d = e; b = [u, costaHoy(u)]; } }
   return {a, b, d: Math.round(d / 50) * 50};
 })();
-export const AVANCE = {texto: `Unos ${medida.d} m de tierra ganada al mar`, p: medida.a.map((x, i) => x + (medida.b[i] - x) * .68)};
+export const AVANCE = {texto: {ca: `Uns ${medida.d} m de terra guanyada al mar`, es: `Unos ${medida.d} m de tierra ganada al mar`}, p: medida.a.map((x, i) => x + (medida.b[i] - x) * .68)};
 export function costas(alto, conMargen) {
   const g = new THREE.Group(), us = Array.from({length: 2 * U / 16 + 1}, (_, i) => -U + i * 16), roma = us.map(u => [u, costaRoma(u)]);
   if (conMargen) g.add(cinta(roma, 2 * P.costa.margen, TONO.roma, {alto, opacidad: .2}));
