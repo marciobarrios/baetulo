@@ -16,7 +16,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - run: mkdir _site && cp baetulo.html _site/index.html && cp fuentes.html _site/ && cp docs/web-atrio.png _site/
+      - run: mkdir _site && cp baetulo.html _site/index.html && cp fuentes.html fuentes-es.html _site/ && cp docs/web-atrio.png _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

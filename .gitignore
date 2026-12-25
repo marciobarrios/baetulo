@@ -3,6 +3,7 @@ node_modules/
 # se generan: bun run build; botón «Descargar GLB»
 baetulo.html
 /fuentes.html
+/fuentes-es.html
 baetulo-volumenes.glb
 # Blender
 *.blend1

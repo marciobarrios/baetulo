@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baetulo en 3D: la Badalona romana</title>
-<meta name="description" content="Reconstrucción en 3D de Baetulo, la Badalona romana. Entra a pie en la Casa dels Dofins, la Casa de l'Heura y las termas y mira qué está excavado, qué se deduce y qué es inventado.">
-<meta property="og:title" content="Baetulo en 3D: la Badalona romana"><meta property="og:description" content="La ciudad en volúmenes, con la Casa dels Dofins, la Casa de l'Heura y las termas para recorrerlas a pie."><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:url" content="https://marciobarrios.github.io/baetulo/"><meta property="og:image" content="https://marciobarrios.github.io/baetulo/web-atrio.png"><meta name="twitter:card" content="summary_large_image">
+<html lang="ca"><head><meta charset="utf-8"><script>if(new URLSearchParams(location.search).get("lang")==="es")document.documentElement.lang="es"</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baetulo en 3D: la Badalona romana</title>
+<meta name="description" content="Reconstrucció en 3D de Baetulo, la Badalona romana. Entra a peu a la Casa dels Dofins, la Casa de l'Heura i les termes i mira què està excavat, què es dedueix i què és inventat.">
+<meta property="og:title" content="Baetulo en 3D: la Badalona romana"><meta property="og:description" content="La ciutat en volums, amb la Casa dels Dofins, la Casa de l'Heura i les termes per recórrer-les a peu."><meta property="og:type" content="website"><meta property="og:locale" content="ca_ES"><meta property="og:locale:alternate" content="es_ES"><meta property="og:url" content="https://marciobarrios.github.io/baetulo/"><meta property="og:image" content="https://marciobarrios.github.io/baetulo/web-atrio.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ca" href="https://marciobarrios.github.io/baetulo/"><link rel="alternate" hreflang="es" href="https://marciobarrios.github.io/baetulo/?lang=es"><link rel="alternate" hreflang="x-default" href="https://marciobarrios.github.io/baetulo/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b5583a' d='M2 13 16 4l14 9z'/%3E%3Cpath fill='%232b2a26' d='M5 15h4v11H5zm9 0h4v11h-4zm9 0h4v11h-4zM3 27h26v2H3z'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}[hidden]{display:none!important}
+*{box-sizing:border-box}[hidden],html[lang=es] .ca,html:not([lang=es]) .es{display:none!important}
 html,body{margin:0}/*SIZE*/
 #app{position:relative;overflow:hidden;font:14px/1.45 "Avenir Next",Seravek,Ubuntu,"Segoe UI",sans-serif;color:#2b2a26;background:#cfdde0}
 #v{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -14,7 +15,7 @@ html,body{margin:0}/*SIZE*/
 #epoca{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:10px;background:#faf7f0;box-shadow:0 1px 2px #0003,0 6px 20px #0002}#epoca button{font:inherit;font-weight:600;padding:9px 16px;border:0;border-radius:7px;background:none;color:inherit;cursor:pointer}#epoca button:hover{background:#e9e2d2}#epoca button[aria-pressed=true]{background:#2b2a26;color:#fff}#epoca button:disabled{opacity:.6;cursor:progress}
 #cortina{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none;outline:0}#cortina:before{content:"";position:absolute;top:0;bottom:0;left:20.5px;width:3px;background:#fff;box-shadow:0 0 0 1px #0003}
 #cortina i{position:absolute;top:50%;left:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004,0 4px 14px #0004;display:grid;place-items:center}#cortina:focus-visible i{outline:3px solid #1d4ed8;outline-offset:2px}
-#cortina span{position:absolute;top:50%;margin-top:30px;padding:5px 8px;border-radius:4px;font-weight:600;font-size:13px;line-height:1;color:#fff}#cortina span:first-of-type{right:28px;background:#c2410c}#cortina span:last-of-type{left:28px;background:#1d4ed8}
+#cortina b{position:absolute;top:50%;margin-top:30px;padding:5px 8px;border-radius:4px;font-weight:600;font-size:13px;line-height:1;color:#fff}#cortina b:first-of-type{right:28px;background:#c2410c}#cortina b:last-of-type{left:28px;background:#1d4ed8}
 .pn{position:absolute;background:#faf7f0;border-radius:8px;padding:14px;box-shadow:0 1px 2px #0003,0 6px 20px #0002}
 #ctl{left:12px;top:12px;width:232px}
 #ctl summary{font-weight:700;font-size:16px;cursor:pointer}
@@ -37,27 +38,44 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 @media(max-width:980px){#info:not([hidden])~#entrar{display:none}}
 @media(max-width:560px){#epoca{top:62px}.comparar #entrar{display:none}#ctl{width:auto;right:12px;padding:10px 12px}#casa{width:auto;right:12px;padding:10px 12px}#casa .ayuda{display:none}#casa .row{margin-top:6px}#cr{display:none}}
 </style></head><body><div id="app"><canvas id="v" aria-label="Maqueta 3D de Baetulo"></canvas><div id="labels"></div>
-<div id="cortina" role="slider" tabindex="0" aria-label="Separación entre Baetulo y la Badalona actual" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden><i><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#2b2a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1 1 6l5 5M16 1l5 5-5 5"/></svg></i><span>Roma</span><span>Hoy</span></div>
-<div id="epoca" role="group" aria-label="Época"><button data-epoca="roma" aria-pressed="true">Roma</button><button data-epoca="comparar" aria-pressed="false">Comparar</button><button data-epoca="hoy" aria-pressed="false">Hoy</button></div>
-<details class="pn" id="ctl" open><summary>Baetulo en volúmenes</summary>
-<div class="row"><button data-mode="ev">Evidencia</button><button data-mode="nat">Materiales</button></div>
-<ul id="legend"><li><i style="background:#d9982b"></i>Excavado (alzado hipotético)</li><li><i style="background:#3f8f95"></i>Deducido</li><li><i style="background:#b9b4ab"></i>Inventado</li></ul>
-<div class="row"><button data-view="aire">Aire</button><button data-view="mar">Mar</button><button data-view="costa">Costa</button><button data-view="foro">Foro</button><button data-view="calle">Calle</button><button data-view="casa">Dofins</button><button data-view="heura">Heura</button><button data-view="termas">Termas</button></div>
-<div class="ly"><label><input type="checkbox" data-layer="orillas" checked>Costa romana y actual</label><label><input type="checkbox" data-layer="calles">Calles actuales encima</label><label><input type="checkbox" data-layer="digs">Zonas excavadas</label><label><input type="checkbox" data-layer="teatro" checked>Teatro (s. II)</label><label><input type="checkbox" data-layer="casas" checked>Casas</label><label><input type="checkbox" data-layer="labels" checked>Nombres</label></div>
+<div id="cortina" role="slider" tabindex="0" aria-label="Separació entre Baetulo i la Badalona actual" data-es="Separación entre Baetulo y la Badalona actual" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden><i><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#2b2a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1 1 6l5 5M16 1l5 5-5 5"/></svg></i><b>Roma</b><b>{{Avui|Hoy}}</b></div>
+<div id="epoca" role="group" aria-label="Època" data-es="Época"><button data-epoca="roma" aria-pressed="true">Roma</button><button data-epoca="comparar" aria-pressed="false">{{Compara|Comparar}}</button><button data-epoca="hoy" aria-pressed="false">{{Avui|Hoy}}</button></div>
+<details class="pn" id="ctl" open><summary>{{Baetulo en volums|Baetulo en volúmenes}}</summary>
+<div class="row"><button data-mode="ev">{{Evidència|Evidencia}}</button><button data-mode="nat">{{Materials|Materiales}}</button></div>
+<ul id="legend"><li><i style="background:#d9982b"></i>{{Excavat (alçat hipotètic)|Excavado (alzado hipotético)}}</li><li><i style="background:#3f8f95"></i>{{Deduït|Deducido}}</li><li><i style="background:#b9b4ab"></i>{{Inventat|Inventado}}</li></ul>
+<div class="row"><button data-view="aire">Aire</button><button data-view="mar">Mar</button><button data-view="costa">Costa</button><button data-view="foro">{{Fòrum|Foro}}</button><button data-view="calle">{{Carrer|Calle}}</button><button data-view="casa">Dofins</button><button data-view="heura">Heura</button><button data-view="termas">{{Termes|Termas}}</button></div>
+<div class="ly"><label><input type="checkbox" data-layer="orillas" checked>{{Costa romana i actual|Costa romana y actual}}</label><label><input type="checkbox" data-layer="calles">{{Carrers actuals a sobre|Calles actuales encima}}</label><label><input type="checkbox" data-layer="digs">{{Zones excavades|Zonas excavadas}}</label><label><input type="checkbox" data-layer="teatro" checked>{{Teatre (s. II)|Teatro (s. II)}}</label><label><input type="checkbox" data-layer="casas" checked>{{Cases|Casas}}</label><label><input type="checkbox" data-layer="labels" checked>{{Noms|Nombres}}</label></div>
 <!--GLB-->
-<a class="enl" href="fuentes.html" target="_blank">De dónde sale cada dato</a>
-<button class="enl creditos">Fuentes y licencias</button></details>
+<a class="enl" href="fuentes.html" target="_blank">{{D'on surt cada dada|De dónde sale cada dato}}</a>
+<button class="enl creditos">{{Fonts i llicències|Fuentes y licencias}}</button>
+<div class="row" role="group" aria-label="Idioma"><button data-idioma="ca" lang="ca" aria-pressed="true">Català</button><button data-idioma="es" lang="es" aria-pressed="false">Castellano</button></div></details>
 <details class="pn" id="casa" open hidden><summary><span id="titulo">Casa dels Dofins</span><span id="aqui" aria-live="polite"></span></summary>
 <div class="row" id="salas"></div>
-<div class="row" id="fases"><button data-fase="1" aria-pressed="true">Fase 1</button><button data-fase="2" aria-pressed="false">Fase 2: vino</button></div>
-<div class="row"><button data-mode="ev">Evidencia</button><button data-mode="nat">Materiales</button></div>
-<div class="ly"><label><input type="checkbox" id="tejado" checked>Tejado</label></div>
-<p class="ayuda">Arrastra para mirar. Toca el suelo o usa WASD para andar. Toca un objeto para saber qué es.</p>
-<button class="ir" id="salir">Salir a la ciudad</button> <a class="enl" href="fuentes.html" target="_blank">De dónde sale cada dato</a><button class="enl creditos">Fuentes y licencias</button></details>
+<div class="row" id="fases"><button data-fase="1" aria-pressed="true">Fase 1</button><button data-fase="2" aria-pressed="false">{{Fase 2: vi|Fase 2: vino}}</button></div>
+<div class="row"><button data-mode="ev">{{Evidència|Evidencia}}</button><button data-mode="nat">{{Materials|Materiales}}</button></div>
+<div class="ly"><label><input type="checkbox" id="tejado" checked>{{Teulada|Tejado}}</label></div>
+<p class="ayuda">{{Arrossega per mirar. Toca el terra o fes servir WASD per caminar. Toca un objecte per saber què és.|Arrastra para mirar. Toca el suelo o usa WASD para andar. Toca un objeto para saber qué es.}}</p>
+<button class="ir" id="salir">{{Surt a la ciutat|Salir a la ciudad}}</button> <a class="enl" href="fuentes.html" target="_blank">{{D'on surt cada dada|De dónde sale cada dato}}</a><button class="enl creditos">{{Fonts i llicències|Fuentes y licencias}}</button></details>
 <div class="pn" id="info" hidden aria-live="polite"></div>
-<div id="entrar"><button class="ir" data-entrar="dofins">Entrar en la Casa dels Dofins</button><button class="ir" data-entrar="heura">Entrar en la Casa de l'Heura</button><button class="ir" data-entrar="termas">Entrar en las termas</button></div>
-<div id="cr">Relieve: ICGC e IGN, CC BY 4.0. Calles actuales: © OpenStreetMap. Edificios actuales: a partir de datos del Catastro. Mosaicos de los Dofins: a partir de fotos de Enric, CC BY-SA 4.0</div></div>
-<dialog id="creditos" aria-labelledby="cr-t"><h2 id="cr-t">Fuentes y licencias</h2>
+<div id="entrar"><button class="ir" data-entrar="dofins">{{Entra a la Casa dels Dofins|Entrar en la Casa dels Dofins}}</button><button class="ir" data-entrar="heura">{{Entra a la Casa de l'Heura|Entrar en la Casa de l'Heura}}</button><button class="ir" data-entrar="termas">{{Entra a les termes|Entrar en las termas}}</button></div>
+<div id="cr">{{Relleu: ICGC i IGN, CC BY 4.0. Carrers actuals: © OpenStreetMap. Edificis actuals: a partir de dades del Cadastre. Mosaics dels Dofins: a partir de fotos d'Enric, CC BY-SA 4.0|Relieve: ICGC e IGN, CC BY 4.0. Calles actuales: © OpenStreetMap. Edificios actuales: a partir de datos del Catastro. Mosaicos de los Dofins: a partir de fotos de Enric, CC BY-SA 4.0}}</div></div>
+<dialog id="creditos" aria-labelledby="cr-t"><h2 id="cr-t">{{Fonts i llicències|Fuentes y licencias}}</h2>
+<div class="ca">
+<p>És una interpretació divulgativa, no un treball arqueològic ni del Museu de Badalona. El botó «Evidència» mostra què està excavat, què es dedueix i què és inventat.</p>
+<p><a class="ir" href="fuentes.html" target="_blank">Mira d'on surt cada dada</a></p>
+<ul><li><b>Ciutat:</b> tesi de Clara Forn, <a href="https://www.tdx.cat/handle/10803/692830">«Baetulo de l'origen a la fi»</a> (UAB, 2024), per al límit, els carrers, la muralla i el fòrum; article de Pepita Padrós i Jacinto Sánchez a la revista «Carrer dels Arbres» (Museu de Badalona), tesi d'Ada Cortés Vicente «L'arquitectura domèstica de les ciutats romanes de Catalunya» (UAB, 2009) i El Diari de Badalona.</li>
+<li><b>Casa dels Dofins:</b> fitxa 34 de la tesi d'Ada Cortés, amb plantes adaptades de Comas/Juan 2002.</li>
+<li><b>Casa de l'Heura:</b> fitxa 35 de la mateixa tesi, amb les plantes de les dues fases. L'est de la casa i el peristil no s'han excavat: la distribució és suposada. Els mosaics són dibuixos propis a partir de la descripció.</li>
+<li><b>Termes:</b> plafó «L'interior de les termes» i plànol de la ciutat del Museu de Badalona, <a href="https://visitmuseum.gencat.cat/">audioguia de Visitmuseum</a> i el blog <a href="https://labadalonaromanabaetulo.blogspot.com/">La Badalona Romana</a>. Es van modelar sense una planta amb mides; comparades amb les que dona la tesi de Clara Forn, les sales de bany difereixen 40 cm com a màxim. Els mosaics són dibuixos propis que imiten els originals, conservats al museu.</li>
+<li><b>Mosaics de la Casa dels Dofins:</b> redibuixats a partir de les fotos d'<a href="https://commons.wikimedia.org/wiki/User:Enric">Enric</a> a Wikimedia Commons, de l'<a href="https://commons.wikimedia.org/wiki/File:14_Museu_de_Badalona,_Casa_dels_Dofins_(Baetulo),_mosaic_de_l%27impluvium.jpg">impluvium</a> i del <a href="https://commons.wikimedia.org/wiki/File:15_Museu_de_Badalona,_Casa_dels_Dofins_(Baetulo),_mosaic_del_tablinum.jpg">tablinum</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">CC BY-SA 4.0</a>. Canvis: calc, simplificació i color.</li>
+<li><b>Relleu:</b> <a href="https://www.icgc.cat/">Institut Cartogràfic i Geològic de Catalunya</a> al centre i, al voltant, obra derivada de l'MDT05, CC BY 4.0, <a href="https://www.scne.es/">scne.es</a>; <a href="https://creativecommons.org/licenses/by/4.0/deed.ca">CC BY 4.0</a>. Canvis: simplificat a una malla de 8 m.</li>
+<li><b>Costa romana:</b> mesurada sobre els plànols de la tesi de Clara Forn, <a href="https://www.tdx.cat/handle/10803/692830">«Baetulo de l'origen a la fi»</a> (UAB, 2024). El marge de ±50 m i la distància fins a la platja actual són càlculs nostres.</li>
+<li><b>Edificis actuals:</b> elaboració pròpia a partir de dades de la <a href="https://www.catastro.hacienda.gob.es/webinspire/index.html">Direcció General del Cadastre</a>. Canvis: contorns simplificats i alçària estimada segons el nombre de plantes.</li>
+<li><b>Carrers, platges i costa actuals:</b> © <a href="https://www.openstreetmap.org/copyright">col·laboradors d'OpenStreetMap</a>, ODbL.</li>
+<li><b>Textures:</b> <a href="https://polyhaven.com/">Poly Haven</a>, CC0. <b>Motor 3D:</b> <a href="https://threejs.org/">three.js</a>, MIT.</li></ul>
+<p>El model i les imatges es poden reutilitzar amb llicència <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ca">CC BY-SA 4.0</a>; el codi, amb llicència MIT.</p>
+</div>
+<div class="es">
 <p>Es una interpretación divulgativa, no un trabajo arqueológico ni del Museu de Badalona. El botón «Evidencia» muestra qué está excavado, qué se deduce y qué es inventado.</p>
 <p><a class="ir" href="fuentes.html" target="_blank">Ver de dónde sale cada dato</a></p>
 <ul><li><b>Ciudad:</b> tesis de Clara Forn, <a href="https://www.tdx.cat/handle/10803/692830">«Baetulo de l'origen a la fi»</a> (UAB, 2024), para el límite, las calles, la muralla y el foro; artículo de Pepita Padrós y Jacinto Sánchez en la revista «Carrer dels Arbres» (Museu de Badalona), tesis de Ada Cortés Vicente «L'arquitectura domèstica de les ciutats romanes de Catalunya» (UAB, 2009) y El Diari de Badalona.</li>
@@ -71,5 +89,6 @@ label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ly{m
 <li><b>Calles, playas y costa actuales:</b> © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>, ODbL.</li>
 <li><b>Texturas:</b> <a href="https://polyhaven.com/">Poly Haven</a>, CC0. <b>Motor 3D:</b> <a href="https://threejs.org/">three.js</a>, MIT.</li></ul>
 <p>El modelo y las imágenes se pueden reutilizar con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>; el código, con licencia MIT.</p>
-<form method="dialog"><button class="ir" autofocus>Cerrar</button></form></dialog>
+</div>
+<form method="dialog"><button class="ir" autofocus>{{Tanca|Cerrar}}</button></form></dialog>
 <script>/*JS*/</script></body></html>

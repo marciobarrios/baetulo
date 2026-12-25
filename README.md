@@ -8,15 +8,15 @@ Reconstrucción en 3D de Baetulo, la Badalona romana: la ciudad en volúmenes, p
 
 ![Caldarium de las termas en la página](docs/web-termas.png)
 
-Con **Comparar**, una cortina separa Baetulo de la Badalona actual, vistas desde el mismo punto. También se marcan la costa romana y la playa de hoy.
+Con **Compara**, una cortina separa Baetulo de la Badalona actual, vistas desde el mismo punto. También se marcan la costa romana y la playa de hoy.
 
 ![Baetulo y la Badalona actual, con las dos líneas de costa](docs/web-comparar.png)
 
-Cada elemento está marcado como **excavado**, **deducido** o **inventado**. En la página se ve con el botón «Evidencia» o al tocar cualquier cosa.
+Cada elemento está marcado como **excavado**, **deducido** o **inventado**. En la página se ve con el botón «Evidència» o al tocar cualquier cosa.
 
 ## Ver la página
 
-**<https://marciobarrios.github.io/baetulo/>** (unos 19 MB). Se publica sola con cada cambio en `main`.
+**<https://marciobarrios.github.io/baetulo/>** (unos 19 MB). Se publica sola con cada cambio en `main`. Está en catalán; en castellano, con el botón del panel o en <https://marciobarrios.github.io/baetulo/?lang=es>.
 
 Para generarla en local:
 
@@ -25,7 +25,7 @@ bun install
 bun run build     # genera baetulo.html
 ```
 
-`baetulo.html` es un único archivo, sin servidor ni conexión: basta con abrirlo. El mismo comando genera `fuentes.html`, la página que explica de dónde sale cada dato; las dos se enlazan entre sí, así que déjalas en la misma carpeta.
+`baetulo.html` es un único archivo, sin servidor ni conexión: basta con abrirlo. El mismo comando genera `fuentes.html` y `fuentes-es.html`, la página que explica de dónde sale cada dato, en catalán y en castellano. Se enlazan entre sí, así que déjalas en la misma carpeta.
 
 Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las flechas para andar, `Esc` para volver a la ciudad. Las paredes, las columnas y los muebles cierran el paso.
 
@@ -35,7 +35,8 @@ Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las 
 |---|---|
 | `data/` | Plano de la ciudad con sus fuentes (`plan.json`), relieve, calles y costa actuales, y edificios actuales |
 | `data/preparar.py` | Descarga y prepara los datos de la Badalona actual |
-| `src/fuentes.html` | Página de fuentes: qué está excavado, qué se deduce y qué es inventado, con las referencias. Cada lugar y cada fuente de `plan.json` ha de tener ahí su ficha (`lugar-…`, `fuente-…`); si falta alguna, `build.sh` falla |
+| `src/fuentes.html`, `src/fuentes-es.html` | Página de fuentes, en catalán y en castellano, con el estilo común en `src/fuentes.css`: qué está excavado, qué se deduce y qué es inventado, con las referencias. Cada lugar y cada fuente de `plan.json` ha de tener su ficha en las dos (`lugar-…`, `fuente-…`); si falta alguna, `build.sh` falla |
+| `src/idioma.js`, `src/objetos-ca.json` | Los dos idiomas del mapa y los nombres de los objetos en catalán |
 | `docs/fuentes/` | Imágenes de esa página |
 | `src/main.js` | La ciudad: geometría, escena e interfaz |
 | `src/hoy.js` | La Badalona actual y las dos líneas de costa |
@@ -49,6 +50,15 @@ Dentro de los edificios: arrastrar para mirar, tocar el suelo o usar WASD o las 
 | `comun/superficies.py`, `comun/muebles.py` | Paredes con huecos, piscinas, columnas, muebles, ánforas y plantas |
 | `comun/exportar_web.py` | Funde la geometría, calcula la luz con Cycles y escribe `web/` |
 | `casa-dofins/renders.sh`, `casa-heura/renders.sh`, `termas/renders.sh` | Vuelven a hacer las imágenes de `renders/` |
+
+## Idiomas
+
+El catalán es el idioma por defecto. Todo texto que se vea en la página va en los dos:
+
+- En `src/page.html`, `{{català|castellano}}`; los `aria-label` llevan el castellano en `data-es`.
+- En el JavaScript, `tr('català','castellano')` o `{ca, es}`.
+- En `data/plan.json`, `{"ca": …, "es": …}`, o un texto suelto si es igual en los dos.
+- Los nombres de los objetos salen de Blender en castellano y se traducen con `src/objetos-ca.json`. Si falta alguno, `build.sh` falla.
 
 ## Cambiar los edificios
 
